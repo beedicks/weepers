@@ -1,0 +1,18 @@
+<svg width="300" height="300" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Hexagonal Dark Glass Container -->
+  <rect width="128" height="128" rx="28" fill="#0B0F19"/>
+  <path d="M64 14L106 38.5V87.5L64 112L22 87.5V38.5L64 14Z" fill="rgba(16, 185, 129, 0.08)" stroke="#10B981" stroke-width="3"/>
+  <!-- Glowing Radar Pulse Rings -->
+  <circle cx="64" cy="58" r="28" stroke="#10B981" stroke-width="2" stroke-dasharray="3 3" opacity="0.7"/>
+  <circle cx="64" cy="58" r="38" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.4"/>
+  <!-- Shackle Pin Emblem -->
+  <path d="M64 34C51.8 34 42 43.8 42 56C42 74 64 98 64 98C64 98 86 74 86 56C86 43.8 76.2 34 64 34Z" fill="url(#gold_grad_b)"/>
+  <circle cx="64" cy="52" r="6" fill="#0B0F19"/>
+  <rect x="62" y="54" width="4" height="14" rx="2" fill="#0B0F19"/>
+  <defs>
+    <linearGradient id="gold_grad_b" x1="42" y1="34" x2="86" y2="98" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F59E0B"/>
+      <stop offset="1" stop-color="#B45309"/>
+    </linearGradient>
+  </defs>
+</svg>

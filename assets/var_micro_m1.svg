@@ -1,0 +1,54 @@
+<svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- OPTION M1: MICRO-PIN MAP RADAR SHIELD -->
+  <rect width="400" height="400" rx="40" fill="#0B0F19"/>
+  
+  <!-- Royal Sapphire Blue Shield Frame -->
+  <path d="M200 40 L320 80 V185 C320 260 262 323 200 350 C138 323 80 260 80 185 V80 L200 40 Z" fill="url(#sapphire_m1)" stroke="#00FF66" stroke-width="4.5"/>
+  <path d="M200 56 L302 90 V180 C302 243 252 300 200 325 C148 300 98 243 98 180 V90 L200 56 Z" stroke="rgba(0, 255, 102, 0.2)" stroke-width="2" fill="none"/>
+
+  <!-- RADAR WAVES EMANATING FROM EXACT GEOMETRIC CENTER OF SHIELD (200, 195) -->
+  <g filter="url(#glow_bloom_m1)">
+    <circle cx="200" cy="195" r="118" stroke="#00FF66" stroke-width="5" opacity="0.4"/>
+    <circle cx="200" cy="195" r="98" stroke="#00FF66" stroke-width="6" opacity="0.65"/>
+    <circle cx="200" cy="195" r="78" stroke="#00FF66" stroke-width="7" opacity="0.8"/>
+    <circle cx="200" cy="195" r="58" stroke="#00FF66" stroke-width="7.5" opacity="0.9"/>
+    <circle cx="200" cy="195" r="38" stroke="#00FF66" stroke-width="8" opacity="0.95"/>
+    <circle cx="200" cy="195" r="18" stroke="#00FF66" stroke-width="7" opacity="1"/>
+  </g>
+
+  <!-- Crisp Core Signals -->
+  <circle cx="200" cy="195" r="98" stroke="#34D399" stroke-width="2" opacity="0.8"/>
+  <circle cx="200" cy="195" r="78" stroke="#6EE7B7" stroke-width="2.5" opacity="0.9"/>
+  <circle cx="200" cy="195" r="58" stroke="#FFFFFF" stroke-width="2.5" opacity="0.95"/>
+  <circle cx="200" cy="195" r="38" stroke="#FFFFFF" stroke-width="3" opacity="1"/>
+
+  <!-- MUCH SMALLER MAP PIN DROPPED ON MAP CENTER (200, 195) -->
+  <!-- Micro Gold Pin Body (30% Scale) -->
+  <path d="M200 152 C184 152 172 164 172 180 C172 198 200 220 200 220 C200 220 228 198 228 180 C228 164 216 152 200 152 Z" fill="url(#gold_m1)" stroke="#FFFBEB" stroke-width="1.5"/>
+  
+  <!-- Padlock Shackle Arc -->
+  <path d="M188 162 V152 C188 145 193 140 200 140 C207 140 212 145 212 152 V162" stroke="url(#gold_m1)" stroke-width="7" stroke-linecap="round" fill="none"/>
+
+  <!-- Micro Keyhole Cutout -->
+  <circle cx="200" cy="176" r="8" fill="#0B1329"/>
+  <path d="M196 179 L204 179 L205 192 L195 192 Z" fill="#0B1329"/>
+
+  <!-- Pin Drop Target Point -->
+  <circle cx="200" cy="220" r="4" fill="#00FF66"/>
+
+  <defs>
+    <linearGradient id="sapphire_m1" x1="200" y1="40" x2="200" y2="350" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0B1329"/>
+    </linearGradient>
+    <linearGradient id="gold_m1" x1="172" y1="140" x2="228" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="40%" stop-color="#F59E0B"/>
+      <stop offset="80%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#78350F"/>
+    </linearGradient>
+    <filter id="glow_bloom_m1" x="40" y="40" width="320" height="320" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+    </filter>
+  </defs>
+</svg>

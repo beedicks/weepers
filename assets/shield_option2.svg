@@ -1,0 +1,15 @@
+<svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- OPTION 2: FLAT MODERN DUAL-TONE VECTOR -->
+  <rect width="400" height="400" rx="40" fill="#0B0F19"/>
+  <!-- Solid Emerald Shield -->
+  <path d="M200 50 L315 90 V190 C315 260 260 320 200 345 C140 320 85 260 85 190 V90 L200 50 Z" fill="#059669"/>
+  <path d="M200 65 L298 99 V185 C298 245 249 298 200 322 V65 Z" fill="#047857"/>
+  <!-- Radar Rings -->
+  <circle cx="200" cy="180" r="85" stroke="#34D399" stroke-width="4" stroke-dasharray="6 6" opacity="0.6"/>
+  <circle cx="200" cy="180" r="60" stroke="#6EE7B7" stroke-width="3" opacity="0.8"/>
+  <!-- Golden Padlock Pin -->
+  <path d="M200 115 C168 115 142 141 142 173 C142 215 200 270 200 270 C200 270 258 215 258 173 C258 141 232 115 200 115 Z" fill="#FBBF24"/>
+  <path d="M174 135 V115 C174 100 185 88 200 88 C215 88 226 100 226 115 V135" stroke="#FBBF24" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <circle cx="200" cy="165" r="12" fill="#047857"/>
+  <path d="M196 170 L204 170 L206 195 L194 195 Z" fill="#047857"/>
+</svg>

@@ -1,0 +1,19 @@
+{
+  "name": "Weepers — Lost Something? Someone Found It.",
+  "short_name": "Weepers",
+  "description": "Lost Something? Someone Found It. Connect finders of lost property with their owners using radius maps, blind claim verification, and safe exchange zones.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0B0F19",
+  "theme_color": "#10B981",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "assets/logo.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["utilities", "lifestyle", "social"]
+}

@@ -1,0 +1,13 @@
+<svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- OPTION 1: ULTRA-SIMPLISTIC FLAT MONOLINE -->
+  <rect width="400" height="400" rx="40" fill="#0B0F19"/>
+  <!-- Minimal Shield Outline -->
+  <path d="M200 60 L310 95 V195 C310 265 258 320 200 345 C142 320 90 265 90 195 V95 L200 60 Z" stroke="#10B981" stroke-width="6" fill="none" stroke-linejoin="round"/>
+  <!-- Minimal Radar Arc -->
+  <path d="M200 130 A 65 65 0 0 1 265 195" stroke="#10B981" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.6"/>
+  <path d="M200 110 A 85 85 0 0 1 285 195" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 8" fill="none" opacity="0.4"/>
+  <!-- Flat Gold Padlock Pin -->
+  <path d="M200 135 C175 135 155 155 155 180 C155 215 200 265 200 265 C200 265 245 215 245 180 C245 155 225 135 200 135 Z" fill="#F59E0B"/>
+  <path d="M182 155 V140 C182 130 190 122 200 122 C210 122 218 130 218 140 V155" stroke="#F59E0B" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <circle cx="200" cy="175" r="8" fill="#0B0F19"/>
+</svg>

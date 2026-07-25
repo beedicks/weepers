@@ -1,0 +1,101 @@
+<svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Dark Navy Base Background -->
+  <rect width="400" height="400" rx="40" fill="#0B0F19"/>
+  <rect width="400" height="400" rx="40" fill="url(#bg_radial)" opacity="0.6"/>
+
+  <!-- PROMINENT EMERALD SHIELD BODY -->
+  <!-- Outer Shield Shadow / Glow -->
+  <path d="M200 35L330 75V190C330 270 270 335 200 365C130 335 70 270 70 190V75L200 35Z" fill="#10B981" filter="url(#shield_glow)" opacity="0.4"/>
+  
+  <!-- Main Emerald Shield -->
+  <path d="M200 40L320 78V185C320 260 263 323 200 352C137 323 80 260 80 185V78L200 40Z" fill="url(#emerald_shield_grad)" stroke="url(#shield_border_grad)" stroke-width="6"/>
+
+  <!-- Shield Inner Border Inset -->
+  <path d="M200 56L306 89V180C306 246 255 303 200 330C145 303 94 246 94 180V89L200 56Z" stroke="rgba(255, 255, 255, 0.2)" stroke-width="2" fill="none"/>
+
+  <!-- GLOWING GREEN RADAR RINGS (BEHIND PADLOCK PIN) -->
+  <circle cx="200" cy="180" r="100" stroke="#10B981" stroke-width="3" stroke-dasharray="8 8" opacity="0.35"/>
+  <circle cx="200" cy="180" r="80" stroke="#10B981" stroke-width="4" opacity="0.55"/>
+  <circle cx="200" cy="180" r="60" stroke="#34D399" stroke-width="3.5" stroke-dasharray="6 6" opacity="0.75"/>
+  <circle cx="200" cy="180" r="40" stroke="#6EE7B7" stroke-width="3" opacity="0.9"/>
+  
+  <!-- Radar Sweep Cone Gradient -->
+  <path d="M200 180 L285 130 A100 100 0 0 0 200 80 Z" fill="url(#radar_sweep)" opacity="0.4"/>
+
+  <!-- METALLIC GOLDEN PADLOCK LOCATION PIN -->
+  <!-- Outer Gold Pin Shadow -->
+  <path d="M200 95C160 95 128 127 128 167C128 215 200 285 200 285C200 285 272 215 272 167C272 127 240 95 200 95Z" fill="#000000" opacity="0.35" filter="url(#blur_shadow)"/>
+
+  <!-- Main Metallic Gold Pin Body -->
+  <path d="M200 95C160 95 128 127 128 167C128 215 200 285 200 285C200 285 272 215 272 167C272 127 240 95 200 95Z" fill="url(#gold_pin_grad)" stroke="#FFF" stroke-width="2" stroke-opacity="0.4"/>
+
+  <!-- Inner Gold Pin Bevel Highlight -->
+  <path d="M200 105C166 105 138 133 138 167C138 206 200 268 200 268C200 268 262 206 262 167C262 133 234 105 200 105Z" stroke="url(#gold_bevel)" stroke-width="3" fill="none"/>
+
+  <!-- Padlock Top Shackle Arc -->
+  <path d="M172 125 V102 C172 86.5 184.5 74 200 74 C215.5 74 228 86.5 228 102 V125" stroke="url(#gold_shackle_grad)" stroke-width="14" stroke-linecap="round" fill="none"/>
+
+  <!-- Padlock Shackle Inner Shadow -->
+  <path d="M172 125 V102 C172 86.5 184.5 74 200 74 C215.5 74 228 86.5 228 102 V125" stroke="#78350F" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.5"/>
+
+  <!-- Central Keyhole Cutout -->
+  <circle cx="200" cy="160" r="20" fill="#0F172A"/>
+  <path d="M192 168 L208 168 L212 202 L188 202 Z" fill="#0F172A"/>
+  <circle cx="200" cy="160" r="14" fill="url(#keyhole_inner)"/>
+
+  <!-- DEFINITIONS, GRADIENTS & FILTERS -->
+  <defs>
+    <radialGradient id="bg_radial" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#0B0F19" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="emerald_shield_grad" x1="200" y1="40" x2="200" y2="352" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="50%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#064E3B"/>
+    </linearGradient>
+
+    <linearGradient id="shield_border_grad" x1="80" y1="40" x2="320" y2="352" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="50%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#022C22"/>
+    </linearGradient>
+
+    <linearGradient id="gold_pin_grad" x1="128" y1="95" x2="272" y2="285" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="30%" stop-color="#FBBF24"/>
+      <stop offset="70%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+
+    <linearGradient id="gold_shackle_grad" x1="172" y1="74" x2="228" y2="125" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="50%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#92400E"/>
+    </linearGradient>
+
+    <linearGradient id="gold_bevel" x1="138" y1="105" x2="262" y2="268" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#78350F" stop-opacity="0.5"/>
+    </linearGradient>
+
+    <linearGradient id="keyhole_inner" x1="200" y1="146" x2="200" y2="174" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+
+    <radialGradient id="radar_sweep" cx="200" cy="180" r="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A7F3D0" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="shield_glow" x="40" y="5" width="320" height="390" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="15" result="blur"/>
+    </filter>
+
+    <filter id="blur_shadow" x="110" y="80" width="180" height="220" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+    </filter>
+  </defs>
+</svg>

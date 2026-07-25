@@ -1,0 +1,14 @@
+<svg width="300" height="300" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Minimalist Dark Shield Backdrop -->
+  <rect width="128" height="128" rx="28" fill="#0F172A"/>
+  <!-- Minimalist Shield Outline -->
+  <path d="M64 20L96 30V62C96 82 81 99 64 106C47 99 32 82 32 62V30L64 20Z" stroke="#10B981" stroke-width="3" fill="none"/>
+  <!-- Minimalist Shackle Pin -->
+  <path d="M64 38C53.5 38 45 46.5 45 57C45 72 64 94 64 94C64 94 83 72 83 57C83 46.5 74.5 38 64 38Z" fill="#FBBF24"/>
+  <circle cx="64" cy="53" r="5" fill="#0F172A"/>
+  <rect x="62.5" y="55" width="3" height="11" fill="#0F172A"/>
+  <!-- Radar Wave Dots -->
+  <circle cx="64" cy="30" r="2.5" fill="#10B981"/>
+  <circle cx="90" cy="56" r="2.5" fill="#10B981"/>
+  <circle cx="38" cy="56" r="2.5" fill="#10B981"/>
+</svg>

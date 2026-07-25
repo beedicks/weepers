@@ -1,0 +1,20 @@
+<svg width="300" height="300" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Dark Navy Glass Backdrop -->
+  <rect width="128" height="128" rx="28" fill="#0B0F19"/>
+  <!-- Emerald Outer Shield Border -->
+  <path d="M64 16L100 28V60C100 84 83 104 64 112C45 104 28 84 28 60V28L64 16Z" stroke="#10B981" stroke-width="4" fill="rgba(16, 185, 129, 0.12)"/>
+  <!-- Concentric Radar Pulse Arcs -->
+  <circle cx="64" cy="56" r="32" stroke="#10B981" stroke-width="2" stroke-dasharray="4 4" opacity="0.6"/>
+  <circle cx="64" cy="56" r="42" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.4"/>
+  <!-- Padlock Shackle Location Pin -->
+  <path d="M64 36C52.95 36 44 44.95 44 56C44 71 64 96 64 96C64 96 84 71 84 56C84 44.95 75.05 36 64 36Z" fill="url(#gold_grad)"/>
+  <!-- Central Lock Keyhole -->
+  <circle cx="64" cy="52" r="5" fill="#0B0F19"/>
+  <path d="M62 55H66L67 66H61L62 55Z" fill="#0B0F19"/>
+  <defs>
+    <linearGradient id="gold_grad" x1="44" y1="36" x2="84" y2="96" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FBBF24"/>
+      <stop offset="1" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+</svg>

@@ -1,0 +1,74 @@
+<svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- OPTION 6: HYPER-DETAILED 3D GLOSSY VAULT CREST (COMPLEX) -->
+  <rect width="400" height="400" rx="40" fill="#0B0F19"/>
+  
+  <!-- Outer Glow Filter Backdrop -->
+  <path d="M200 30 L335 72 V195 C335 278 272 342 200 372 C128 342 65 278 65 195 V72 L200 30 Z" fill="url(#gold_rim_complex)" stroke="url(#gold_rim_complex)" stroke-width="4"/>
+  
+  <!-- Main Glassmorphism Emerald Shield Body -->
+  <path d="M200 44 L322 83 V190 C322 265 264 327 200 355 C136 327 78 265 78 190 V83 L200 44 Z" fill="url(#emerald_3d_main)" stroke="url(#emerald_border_complex)" stroke-width="6"/>
+  
+  <!-- Inner Glass Bevel -->
+  <path d="M200 58 L308 92 V182 C308 248 256 306 200 332 C144 306 92 248 92 182 V92 L200 58 Z" stroke="rgba(255, 255, 255, 0.25)" stroke-width="2" fill="none"/>
+
+  <!-- Multi-Layered Glowing Green Radar Scan Cone & Wave Rings -->
+  <circle cx="200" cy="180" r="105" stroke="#10B981" stroke-width="3" stroke-dasharray="8 8" opacity="0.35"/>
+  <circle cx="200" cy="180" r="82" stroke="#34D399" stroke-width="4" opacity="0.6"/>
+  <circle cx="200" cy="180" r="58" stroke="#6EE7B7" stroke-width="3.5" opacity="0.85"/>
+  <path d="M200 180 L285 130 A105 105 0 0 0 200 75 Z" fill="url(#radar_sweep_complex)" opacity="0.5"/>
+
+  <!-- 3D Metallic Gold Padlock Location Pin -->
+  <path d="M200 95 C158 95 125 128 125 170 C125 218 200 288 200 288 C200 288 275 218 275 170 C275 128 242 95 200 95 Z" fill="url(#gold_sculpted)" stroke="#FFFBEB" stroke-width="2.5" stroke-opacity="0.6"/>
+  
+  <!-- Bevel Highlight on Gold Pin -->
+  <path d="M200 106 C166 106 137 135 137 170 C137 208 200 270 200 270 C200 270 263 208 263 170 C263 135 234 106 200 106 Z" stroke="url(#gold_highlight)" stroke-width="3" fill="none"/>
+
+  <!-- Shackle Arc -->
+  <path d="M170 125 V100 C170 83.5 183.5 70 200 70 C216.5 70 230 83.5 230 100 V125" stroke="url(#gold_shackle_complex)" stroke-width="15" stroke-linecap="round" fill="none"/>
+  <path d="M170 125 V100 C170 83.5 183.5 70 200 70 C216.5 70 230 83.5 230 100 V125" stroke="#78350F" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.4"/>
+
+  <!-- Keyhole Glow -->
+  <circle cx="200" cy="162" r="20" fill="#0B0F19"/>
+  <path d="M192 170 L208 170 L212 205 L188 205 Z" fill="#0B0F19"/>
+  <circle cx="200" cy="162" r="14" fill="url(#keyhole_glow)"/>
+
+  <defs>
+    <linearGradient id="gold_rim_complex" x1="65" y1="30" x2="335" y2="372" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#78350F"/>
+    </linearGradient>
+    <linearGradient id="emerald_3d_main" x1="200" y1="44" x2="200" y2="355" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="50%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#022C22"/>
+    </linearGradient>
+    <linearGradient id="emerald_border_complex" x1="78" y1="44" x2="322" y2="355" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="100%" stop-color="#065F46"/>
+    </linearGradient>
+    <linearGradient id="gold_sculpted" x1="125" y1="70" x2="275" y2="288" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="30%" stop-color="#FBBF24"/>
+      <stop offset="70%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#92400E"/>
+    </linearGradient>
+    <linearGradient id="gold_shackle_complex" x1="170" y1="70" x2="230" y2="125" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#78350F"/>
+    </linearGradient>
+    <linearGradient id="gold_highlight" x1="137" y1="106" x2="263" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#78350F" stop-opacity="0.2"/>
+    </linearGradient>
+    <radialGradient id="radar_sweep_complex" cx="200" cy="180" r="105" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="keyhole_glow" cx="200" cy="162" r="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#0B0F19"/>
+    </radialGradient>
+  </defs>
+</svg>

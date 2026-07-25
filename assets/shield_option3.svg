@@ -1,0 +1,27 @@
+<svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- OPTION 3: GLASSMORPHISM SEMI-FLAT -->
+  <rect width="400" height="400" rx="40" fill="#0F172A"/>
+  <!-- Glowing Glass Shield Container -->
+  <path d="M200 45 L320 85 V190 C320 265 262 328 200 355 C138 328 80 265 80 190 V85 L200 45 Z" fill="url(#glass_emerald)" stroke="#10B981" stroke-width="4"/>
+  <!-- Subtle Inner Inset -->
+  <path d="M200 62 L302 96 V185 C302 248 252 305 200 330 C148 305 98 248 98 185 V96 L200 62 Z" stroke="rgba(255, 255, 255, 0.15)" stroke-width="2" fill="none"/>
+  <!-- Concentric Radar Waves -->
+  <circle cx="200" cy="180" r="90" stroke="#10B981" stroke-width="2" stroke-dasharray="6 6" opacity="0.4"/>
+  <circle cx="200" cy="180" r="65" stroke="#34D399" stroke-width="3" opacity="0.7"/>
+  <!-- Gradient Gold Pin -->
+  <path d="M200 108 C165 108 136 137 136 172 C136 218 200 278 200 278 C200 278 264 218 264 172 C264 137 235 108 200 108 Z" fill="url(#gold_grad_3)"/>
+  <path d="M172 130 V106 C172 90 184 78 200 78 C216 78 228 90 228 106 V130" stroke="url(#gold_grad_3)" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <circle cx="200" cy="165" r="10" fill="#0F172A"/>
+  <path d="M196 170 L204 170 L207 196 L193 196 Z" fill="#0F172A"/>
+
+  <defs>
+    <linearGradient id="glass_emerald" x1="200" y1="45" x2="200" y2="355" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#047857" stop-opacity="0.8"/>
+    </linearGradient>
+    <linearGradient id="gold_grad_3" x1="136" y1="78" x2="264" y2="278" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#CA8A04"/>
+    </linearGradient>
+  </defs>
+</svg>
