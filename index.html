@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weepers™ — Lost Something? Someone Found It.™ | Community Recovery Platform</title>
+  <meta name="description" content="Weepers™ connects finders of lost property with their rightful owners through verified safe zones, digital stashes, and zero-fee community tipping.">
+  
+  <!-- PWA Manifest & Favicon -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/logo.svg">
+  <meta name="theme-color" content="#10B981">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Weepers™">
+
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Leaflet CSS & JS for Interactive Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-theme">
+
+  <!-- TOP HEADER / NAVIGATION -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand" id="brandHomeBtn" onclick="window.app.switchView('explore')" style="cursor: pointer;" title="Return to Explore Map & Feed">
+        <div class="brand-logo">
+          <svg class="brand-logo-svg" viewBox="0 0 320 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="emerald_shield_hdr" x1="160" y1="30" x2="160" y2="340" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#064E3B"/>
+                <stop offset="100%" stop-color="#022C22"/>
+              </linearGradient>
+              <linearGradient id="gold_pin_hdr" x1="128" y1="96" x2="192" y2="185" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FEF08A"/>
+                <stop offset="40%" stop-color="#F59E0B"/>
+                <stop offset="80%" stop-color="#D97706"/>
+                <stop offset="100%" stop-color="#78350F"/>
+              </linearGradient>
+              <filter id="sonar_glow_hdr" x="0" y="0" width="320" height="370" filterUnits="userSpaceOnUse">
+                <feGaussianBlur stdDeviation="6" result="blur"/>
+              </filter>
+              <filter id="shield_halo_hdr" x="-20" y="-20" width="360" height="420" filterUnits="userSpaceOnUse">
+                <feGaussianBlur stdDeviation="12" result="halo_blur"/>
+              </filter>
+            </defs>
+
+            <!-- Buffered Emerald Halo Glow (Behind Shield) -->
+            <path d="M160 16 L295 61 V182 C295 264 231 332 160 360 C89 332 25 264 25 182 V61 L160 16 Z" fill="#10B981" opacity="0.45" filter="url(#shield_halo_hdr)"/>
+
+            <!-- Clean Emerald Shield -->
+            <path d="M160 30 L280 70 V175 C280 250 222 313 160 340 C98 313 40 250 40 175 V70 L160 30 Z" fill="url(#emerald_shield_hdr)" stroke="#10B981" stroke-width="4.5"/>
+
+            <!-- 7 Concentric Emerald Radar Rings -->
+            <g filter="url(#sonar_glow_hdr)">
+              <circle cx="160" cy="185" r="120" stroke="#10B981" stroke-width="4" opacity="0.35"/>
+              <circle cx="160" cy="185" r="102" stroke="#10B981" stroke-width="5" opacity="0.55"/>
+              <circle cx="160" cy="185" r="84" stroke="#10B981" stroke-width="6.5" opacity="0.75"/>
+              <circle cx="160" cy="185" r="66" stroke="#34D399" stroke-width="7.5" opacity="0.88"/>
+              <circle cx="160" cy="185" r="48" stroke="#34D399" stroke-width="8" opacity="0.95"/>
+              <circle cx="160" cy="185" r="30" stroke="#6EE7B7" stroke-width="8.5" opacity="1"/>
+              <circle cx="160" cy="185" r="14" stroke="#A7F3D0" stroke-width="7" opacity="1"/>
+            </g>
+
+            <circle cx="160" cy="185" r="84" stroke="#34D399" stroke-width="2" opacity="0.85"/>
+            <circle cx="160" cy="185" r="66" stroke="#6EE7B7" stroke-width="2.5" opacity="0.9"/>
+            <circle cx="160" cy="185" r="48" stroke="#FFFFFF" stroke-width="2.5" opacity="0.95"/>
+            <circle cx="160" cy="185" r="30" stroke="#FFFFFF" stroke-width="3" opacity="1"/>
+
+            <!-- Solid Gold Lock Pin -->
+            <path d="M160 110 C142 110 128 124 128 142 C128 162 160 185 160 185 C160 185 192 162 192 142 C192 124 178 110 160 110 Z" fill="url(#gold_pin_hdr)"/>
+            <path d="M145 120 V110 C145 102 152 96 160 96 C168 96 175 102 175 110 V120" stroke="url(#gold_pin_hdr)" stroke-width="7" stroke-linecap="round" fill="none"/>
+
+            <circle cx="160" cy="138" r="7.5" fill="#022C22"/>
+            <path d="M156 141 L164 141 L165 153 L155 153 Z" fill="#022C22"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title" style="display: flex; align-items: center; font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 26px; letter-spacing: 0.14em; line-height: 1; text-transform: uppercase; color: #FFFFFF; background: linear-gradient(180deg, #FFFFFF 0%, #A7F3D0 45%, #10B981 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 10px rgba(16, 185, 129, 0.6));">WEEPERS<span style="font-size: 14px; vertical-align: super; color: #10B981; -webkit-text-fill-color: #10B981; margin-left: 2px;">™</span></span>
+          <span class="brand-tagline" style="display: flex; align-items: center; gap: 6px; font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 700; letter-spacing: 0.03em; margin-top: 4px;">
+            <span class="tag-lost" style="color: #FBBF24; font-style: italic; text-shadow: 0 0 8px rgba(251, 191, 36, 0.4);">Lost Something?</span>
+            <span class="tag-found" style="color: #00FF66; font-weight: 800; text-shadow: 0 0 12px rgba(0, 255, 102, 0.7);">Someone Found It.™</span>
+          </span>
+        </div>
+      </div>
+
+      <nav class="main-nav">
+        <button class="nav-btn active" id="navExploreBtn">
+          <i class="fa-solid fa-map-location-dot"></i> Explore Map & Feed
+        </button>
+        <button class="nav-btn" id="navSafeZonesBtn">
+          <i class="fa-solid fa-shield-halved"></i> Safe Exchange Zones
+        </button>
+        <button class="nav-btn" id="navMyPostsBtn">
+          <i class="fa-solid fa-boxes-packing"></i> My Posts & Activity
+        </button>
+        <button class="nav-btn" id="navProfileBtn">
+          <i class="fa-solid fa-user-check"></i> Aura Profile
+        </button>
+      </nav>
+
+      <div class="header-actions" style="display: flex; align-items: center; gap: 10px;">
+        <button class="btn btn-outline" id="postLostBtn">
+          <i class="fa-solid fa-bullhorn"></i> I Lost Something
+        </button>
+        <button class="btn btn-primary" id="postFoundBtn">
+          <i class="fa-solid fa-circle-plus"></i> I Found Something
+        </button>
+        
+        <div id="authHeaderState" style="display: flex; align-items: center; gap: 8px;">
+          <!-- Rendered dynamically by app.js (Log In / Join Weepers or User Profile Pill & Log Out) -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO & FILTER BAR -->
+  <section class="filter-section">
+    <div class="filter-container">
+      
+      <!-- Search Input (Item Title / Category) -->
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="searchInput" placeholder="Search by item name, brand, or tag (e.g. 'Ray-Ban', 'Keys', 'Wallet')...">
+      </div>
+
+      <!-- ZIP Code / City Location Search Box with Live Autocomplete -->
+      <div class="location-search-box" style="position: relative; display: flex; align-items: center; background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; padding: 4px 10px; gap: 6px; flex: 1; min-width: 280px;">
+        <i class="fa-solid fa-location-dot" style="color: var(--accent-emerald);"></i>
+        <input type="text" id="zipSearchInput" placeholder="Search location (e.g. Rainbow Falls, 60007, Austin)..." autocomplete="off" style="background: transparent; border: none; outline: none; color: var(--text-main); font-size: 13.5px; width: 100%;">
+        <button class="btn btn-outline btn-sm" id="useGpsBtn" title="Use Live GPS Location" style="white-space: nowrap; font-size: 11.5px; padding: 6px 10px; border-color: rgba(16, 185, 129, 0.4); color: var(--accent-emerald);"><i class="fa-solid fa-crosshairs"></i> Near Me</button>
+        <button class="btn btn-emerald btn-sm" id="zipSearchBtn" style="white-space: nowrap; font-size: 12px; padding: 6px 12px;"><i class="fa-solid fa-magnifying-glass-location"></i> Set Location</button>
+
+        <!-- Live Autocomplete Suggestions Menu -->
+        <div id="locationSuggestionsMenu" class="autocomplete-dropdown hidden" style="position: absolute; top: 100%; left: 0; right: 0; background: #0F172A; border: 1px solid var(--accent-emerald); border-radius: 8px; margin-top: 6px; z-index: 2500; box-shadow: 0 10px 25px rgba(0,0,0,0.8); max-height: 220px; overflow-y: auto;"></div>
+      </div>
+
+      <!-- Distance Radius Selector -->
+      <div class="radius-selector">
+        <span class="radius-label"><i class="fa-solid fa-circle-notch"></i> Search Radius:</span>
+        <div class="radius-pills" id="radiusPills">
+          <button class="radius-pill" data-radius="0.5">0.5 mi</button>
+          <button class="radius-pill" data-radius="1">1 mi</button>
+          <button class="radius-pill" data-radius="5">5 mi</button>
+          <button class="radius-pill active" data-radius="10">10 mi</button>
+          <button class="radius-pill" data-radius="25">25 mi</button>
+        </div>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="category-filter">
+        <select id="categorySelect">
+          <option value="all">All Categories</option>
+          <option value="eyewear">Eyewear & Accessories</option>
+          <option value="electronics">Electronics & Devices</option>
+          <option value="keys">Keys & Locksmith</option>
+          <option value="wallets">Wallets, Cards & IDs</option>
+          <option value="jewelry">Jewelry & Watches</option>
+          <option value="bags">Bags & Clothing</option>
+          <option value="other">Other Treasures</option>
+        </select>
+      </div>
+
+      <!-- Mode Toggle: All vs Found vs Lost Notices -->
+      <div class="type-toggle" id="typeToggle">
+        <button class="type-btn active" data-type="all">All Items</button>
+        <button class="type-btn" data-type="found"><i class="fa-solid fa-gift"></i> Found Items</button>
+        <button class="type-btn" data-type="lost"><i class="fa-solid fa-hand-holding-heart"></i> Lost Notices</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT SPLIT LAYOUT (MAP + FEED) -->
+  <main class="main-layout" id="mainAppView">
+    
+    <!-- MOBILE VIEW MODE TOGGLE SWITCHER (MAP VS FEED) -->
+    <div class="mobile-view-toggle-bar">
+      <button class="mobile-toggle-btn active" id="btnToggleMapView" onclick="window.app.setMobileViewMode('map')">
+        <i class="fa-solid fa-map-location-dot"></i> Map View
+      </button>
+      <button class="mobile-toggle-btn" id="btnToggleFeedView" onclick="window.app.setMobileViewMode('feed')">
+        <i class="fa-solid fa-list-ul"></i> List Feed
+      </button>
+    </div>
+
+    <!-- LEFT: INTERACTIVE MAP -->
+    <div class="map-wrapper map-section">
+      <div id="leafletMap"></div>
+      <div class="map-overlay-info">
+        <span id="activeRadiusBadge"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading location...</span>
+        <span class="map-legend-item"><span class="legend-dot dot-found"></span> Found Item</span>
+        <span class="map-legend-item"><span class="legend-dot dot-lost"></span> Lost Notice</span>
+        <span class="map-legend-item"><span class="legend-dot dot-safe"></span> Safe Zone</span>
+      </div>
+    </div>
+
+    <!-- RIGHT: CARDS FEED -->
+    <div class="feed-wrapper feed-section">
+      <div class="feed-header">
+        <h2 id="feedTitle">Nearby Items Found & Lost</h2>
+        <span class="feed-count" id="feedCountBadge">3 items found</span>
+      </div>
+
+      <div class="feed-grid" id="itemsFeedGrid">
+        <!-- Dynamic JavaScript Cards Inserted Here -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- SAFE ZONES VIEW (HIDDEN BY DEFAULT) -->
+  <section class="section-view hidden" id="safeZonesView">
+    <div class="view-header">
+      <h2><i class="fa-solid fa-shield-halved text-emerald"></i> Verified Monitored Safe Exchange Zones</h2>
+      <p>Pre-screened public locations with 24/7 CCTV surveillance, public lighting, and high foot-traffic for physical property exchanges.</p>
+    </div>
+    <div class="safe-zones-grid" id="safeZonesGrid">
+      <!-- Safe zone cards -->
+    </div>
+  </section>
+
+  <!-- AURA & PROFILE VIEW (HIDDEN BY DEFAULT) -->
+  <section class="section-view hidden" id="profileView">
+    <div id="profileGuestBox" class="profile-card" style="text-align: center; padding: 32px 24px;">
+      <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 16px;">
+        <i class="fa-solid fa-user-shield"></i>
+      </div>
+      <h2 style="font-size: 24px; color: #FFF; margin-bottom: 8px;">Create Your Weepers Profile</h2>
+      <p style="font-size: 14px; color: var(--text-muted); max-width: 500px; margin: 0 auto 20px;">Join the community to post lost or found property, earn verified Aura ratings, and link your Venmo/CashApp handles to receive voluntary thank-you tips.</p>
+      
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <button type="button" class="btn btn-emerald btn-lg" id="profileJoinBtn"><i class="fa-solid fa-user-plus"></i> Create My Free Profile</button>
+        <button type="button" class="btn btn-outline btn-lg" id="profileLogInBtn"><i class="fa-solid fa-right-to-bracket"></i> Log In to Account</button>
+      </div>
+    </div>
+
+    <div id="profileUserBox" class="profile-card hidden">
+      <div class="profile-header">
+        <div class="profile-avatar" id="profileAvatarContainer" style="position: relative; cursor: pointer; overflow: visible;" title="Click to upload profile picture">
+          <div style="width: 80px; height: 80px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, var(--accent-emerald), var(--accent-blue)); display: flex; align-items: center; justify-content: center;">
+            <img id="profileAvatarImg" src="" class="hidden" style="width: 100%; height: 100%; object-fit: cover;">
+            <i class="fa-solid fa-user-shield" id="profileAvatarFallback" style="font-size: 36px; color: #FFF;"></i>
+          </div>
+          <div style="position: absolute; bottom: -2px; right: -2px; background: var(--accent-emerald); color: #FFF; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; border: 2px solid #0F172A; box-shadow: 0 2px 8px rgba(0,0,0,0.5);">
+            <i class="fa-solid fa-camera"></i>
+          </div>
+          <input type="file" id="profileAvatarInput" accept="image/*" style="display: none;">
+        </div>
+        <div class="profile-info">
+          <h2 id="profileName">Community Citizen <span class="badge badge-verified"><i class="fa-solid fa-check"></i> Verified</span></h2>
+          <p class="profile-handle" id="profileHandle">member@weepers.org • Member since 2026</p>
+          <div class="aura-bar">
+            <span class="aura-score" id="profileScore"><i class="fa-solid fa-star text-gold"></i> 5.00 Aura Rating</span>
+            <span class="aura-stat" id="profileReturns"><i class="fa-solid fa-box-open"></i> 0 Verified Returns</span>
+            <span class="aura-stat"><i class="fa-solid fa-award"></i> Honesty Hero</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="profileLogoutBtn" style="margin-left: auto; color: #EF4444; border-color: rgba(239,68,68,0.4);"><i class="fa-solid fa-right-from-bracket"></i> Log Out</button>
+      </div>
+
+      <div class="profile-body">
+        <h3><i class="fa-solid fa-link text-amber"></i> External Tipping Jars (Zero-Platform Fees)</h3>
+        <p class="subtext">Configure your peer-to-peer payment accounts. Weepers never processes or touches money — satisfied owners tip finders directly!</p>
+        
+        <div class="tip-settings-grid">
+          <div class="tip-field">
+            <label><i class="fa-brands fa-vimeo text-blue"></i> Venmo Username</label>
+            <input type="text" id="venmoInput" placeholder="e.g. @YourName-88">
+          </div>
+          <div class="tip-field">
+            <label><i class="fa-solid fa-dollar-sign text-emerald"></i> CashApp Cashtag</label>
+            <input type="text" id="cashappInput" placeholder="e.g. $YourCashtag">
+          </div>
+          <div class="tip-field">
+            <label><i class="fa-solid fa-mug-hot text-amber"></i> Zelle / Tipping Link</label>
+            <input type="text" id="zelleInput" placeholder="e.g. yourname@email.com or link">
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="saveTipSettingsBtn"><i class="fa-solid fa-floppy-disk"></i> Save Tip Preferences</button>
+
+        <div class="badges-section" style="margin-top: 24px;">
+          <h3 style="font-size: 16px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;">
+            <span><i class="fa-solid fa-award text-gold"></i> Community Earned Badges</span>
+            <span id="badgeCountTag" style="font-size: 12px; color: var(--text-muted); font-weight: 600;">0 / 25 Unlocked</span>
+          </h3>
+          <div class="badges-flex" id="profileBadgesContainer" style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <!-- Dynamically evaluated and rendered by app.js -->
+          </div>
+        </div>
+
+        <!-- MY POSTS & ACTIVITY HISTORY SECTION -->
+        <div class="user-posts-section" style="margin-top: 28px; border-top: 1px solid var(--border-glass); padding-top: 24px;">
+          <h3 style="font-size: 17px; color: #FFF; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
+            <span><i class="fa-solid fa-boxes-packing text-emerald"></i> My Active Posts & Activity History</span>
+            <span id="userPostCountBadge" style="font-size: 12px; color: var(--accent-gold); font-weight: 600; background: rgba(245, 158, 11, 0.15); padding: 4px 10px; border-radius: 20px;">0 Posts</span>
+          </h3>
+          <div id="userPostsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-top: 12px;">
+            <!-- Rendered dynamically by app.js -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL: ITEM DETAIL & BLIND CLAIM VERIFICATION -->
+  <div class="modal-backdrop hidden" id="itemDetailModal">
+    <div class="modal-card modal-lg">
+      <button class="modal-close" id="closeDetailModalBtn">&times;</button>
+      
+      <div class="modal-content-split">
+        <div class="modal-media">
+          <img id="detailImage" src="" alt="Found Item">
+          <div class="modal-tag-container">
+            <span class="badge" id="detailStatusBadge">Found</span>
+            <span class="badge badge-secondary" id="detailCategoryBadge">Eyewear</span>
+          </div>
+        </div>
+
+        <div class="modal-details">
+          <h2 id="detailTitle">Item Title</h2>
+          <div class="meta-row">
+            <span><i class="fa-solid fa-location-dot text-amber"></i> <span id="detailDistance">0.4 miles away</span></span>
+            <span><i class="fa-solid fa-clock text-slate"></i> <span id="detailTime">2 hours ago</span></span>
+          </div>
+
+          <div class="finder-profile-mini">
+            <div class="mini-avatar"><i class="fa-solid fa-user"></i></div>
+            <div>
+              <div class="mini-name" id="detailFinderName">Finder Name</div>
+              <div class="mini-aura" id="detailFinderAura">4.9 ★ (12 Returns)</div>
+            </div>
+          </div>
+
+          <div class="detail-description">
+            <h4>Item Description & Circumstances:</h4>
+            <p id="detailDescriptionText">Loading details...</p>
+          </div>
+
+          <!-- RETURN METHOD BADGE -->
+          <div class="return-method-box" id="returnMethodBox">
+            <!-- Dynamic stash vs safe zone info -->
+          </div>
+
+          <!-- ACTION BUTTONS -->
+          <div class="modal-actions" id="detailModalActions">
+            <button class="btn btn-emerald btn-block btn-lg" id="claimItemBtn">
+              <i class="fa-solid fa-key"></i> Verify & Claim This Item
+            </button>
+          </div>
+
+          <!-- BLIND VERIFICATION FORM (HIDDEN UNTIL CLAIM CLICKED) -->
+          <div class="blind-claim-box hidden" id="blindClaimBox">
+            <div class="blind-header">
+              <i class="fa-solid fa-user-lock text-amber"></i>
+              <div>
+                <h4>Blind Ownership Verification</h4>
+                <p>To prevent fraud, answer the Finder's hidden verification prompt below:</p>
+              </div>
+            </div>
+
+            <div class="verification-prompt">
+              <label id="verificationQuestionLabel">Prompt: "What unique inscription, scratch, or pouch item is inside?"</label>
+              <textarea id="weeperAnswerInput" rows="3" placeholder="Write your precise answer here (e.g. 'Pink microfiber pouch with a tiny scratch on left lens')..."></textarea>
+            </div>
+
+            <button class="btn btn-primary btn-block" id="submitVerificationBtn">
+              <i class="fa-solid fa-paper-plane"></i> Submit Answer to Finder
+            </button>
+          </div>
+
+          <!-- VERIFIED UNLOCKED RESULT (HIDDEN UNTIL VERIFIED) -->
+          <div class="verified-unlocked-box hidden" id="verifiedUnlockedBox">
+            <div class="unlocked-header">
+              <i class="fa-solid fa-circle-check text-emerald"></i>
+              <div>
+                <h3>Verification Confirmed!</h3>
+                <p>Ownership description matched successfully.</p>
+              </div>
+            </div>
+
+            <div class="unlocked-content" id="unlockedContent">
+              <!-- Dynamically reveals stash micro-photo & coordinates or Safe Zone appointment -->
+            </div>
+
+            <div class="tip-prompt-box">
+              <h4><i class="fa-solid fa-heart text-pink"></i> Send a Thank-You Tip to Finder</h4>
+              <p>Tips go 100% directly to the Finder via their external links. Weepers takes $0 fees.</p>
+              <div class="tip-buttons">
+                <a href="#" target="_blank" class="tip-btn venmo-btn" id="tipVenmoBtn"><i class="fa-brands fa-vimeo"></i> Venmo Tip</a>
+                <a href="#" target="_blank" class="tip-btn cashapp-btn" id="tipCashAppBtn"><i class="fa-solid fa-dollar-sign"></i> CashApp Tip</a>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-emerald btn-block" id="openVerifiedChatBtn" style="margin-top: 14px; font-weight: 700; width: 100%;">
+              <i class="fa-solid fa-comments"></i> Open Verified Secure Chat Room
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ENCRYPTED ZERO-SPAM VERIFIED CHAT ROOM -->
+  <div class="modal-backdrop hidden" id="encryptedChatModal">
+    <div class="modal-card modal-md" style="display: flex; flex-direction: column; height: 560px; max-height: 85vh; padding: 20px;">
+      <button class="modal-close" id="closeChatModalBtn">&times;</button>
+
+      <!-- CHAT HEADER -->
+      <div style="border-bottom: 1px solid var(--border-glass); padding-bottom: 12px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-emerald), var(--accent-blue)); color: #FFF; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <div>
+            <h3 style="font-size: 15px; color: #FFF; margin: 0;" id="chatPartnerName">Verified Return Chat</h3>
+            <span style="font-size: 11.5px; color: var(--accent-emerald); font-weight: 600;"><i class="fa-solid fa-lock"></i> Encrypted • Challenge Verified</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANTI-SCAM SAFETY BANNER -->
+      <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 11.5px; color: var(--accent-gold); display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-shield-halved" style="font-size: 16px; flex-shrink: 0;"></i>
+        <span><strong>Safety Protocol:</strong> Never send advance shipping money or gift cards. Meet at a monitored Safe Exchange Zone!</span>
+      </div>
+
+      <!-- SAFE ZONE INJECTOR ACTION BAR -->
+      <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+        <button type="button" class="btn btn-outline btn-sm" id="chatSuggestSafeZoneBtn" style="font-size: 11px; padding: 6px 10px; border-color: rgba(16, 185, 129, 0.4); color: #FFF; width: 100%;">
+          <i class="fa-solid fa-building-shield text-emerald"></i> Propose Meeting at Safe Zone
+        </button>
+      </div>
+
+      <!-- CHAT MESSAGES LOG CONTAINER -->
+      <div id="chatMessagesContainer" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 10px; background: rgba(15, 23, 42, 0.4); border-radius: 10px; border: 1px solid var(--border-glass); margin-bottom: 12px;">
+        <!-- Dynamic chat messages inserted here -->
+      </div>
+
+      <!-- CHAT INPUT COMPOSER -->
+      <form id="chatForm" style="display: flex; gap: 8px;">
+        <input type="text" id="chatInput" placeholder="Type a message (e.g. 'I can meet at the Library lobby at 4 PM')..." style="flex: 1; background: #0F172A; border: 1px solid var(--border-glass); color: #FFF; border-radius: 8px; padding: 10px 14px; font-size: 13px;">
+        <button type="submit" class="btn btn-emerald" style="padding: 10px 16px;"><i class="fa-solid fa-paper-plane"></i></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: POST FOUND ITEM -->
+  <div class="modal-backdrop hidden" id="postFoundModal">
+    <div class="modal-card">
+      <button class="modal-close" id="closeFoundModalBtn">&times;</button>
+      <h2><i class="fa-solid fa-gift text-amber"></i> Post a Found Item</h2>
+      <p class="modal-subtitle">Help return lost property safely to its owner.</p>
+
+      <form id="foundForm" class="app-form">
+        <div class="form-group">
+          <label>Item Name / Brief Title</label>
+          <input type="text" id="foundTitle" placeholder="e.g. Ray-Ban Sunglasses in Leather Case">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Category</label>
+            <select id="foundCategory">
+              <option value="eyewear">Eyewear & Accessories</option>
+              <option value="electronics">Electronics & Devices</option>
+              <option value="keys">Keys & Locksmith</option>
+              <option value="wallets">Wallets, Cards & IDs</option>
+              <option value="jewelry">Jewelry & Watches</option>
+              <option value="bags">Bags & Clothing</option>
+              <option value="other">Other Treasures</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label><i class="fa-solid fa-camera text-gold"></i> Item Photo (Camera / Gallery / PC File)</label>
+            <div class="photo-upload-dropzone" style="border: 2px dashed rgba(245, 158, 11, 0.4); border-radius: 8px; padding: 14px; text-align: center; background: rgba(0,0,0,0.25);">
+              <input type="file" id="foundFileInput" accept="image/*" style="display: none;">
+              <input type="file" id="foundCameraInput" accept="image/*" capture="environment" style="display: none;">
+              
+              <div id="foundPhotoPreviewBox" class="hidden" style="margin-bottom: 10px; position: relative; display: inline-block;">
+                <img id="foundPhotoPreviewImg" src="" style="max-height: 130px; border-radius: 6px; border: 1px solid var(--accent-gold); object-fit: contain;">
+                <button type="button" id="removeFoundPhotoBtn" style="position: absolute; top: -6px; right: -6px; background: #EF4444; color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center;">&times;</button>
+              </div>
+
+              <div id="foundUploadBtnGroup" style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+                <button type="button" class="btn btn-outline btn-sm" id="btnFoundCamera"><i class="fa-solid fa-camera text-gold"></i> Take Photo (Camera)</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnFoundBrowse"><i class="fa-solid fa-folder-open text-emerald"></i> Gallery / PC File</button>
+              </div>
+              <span class="help-text" style="display: block; margin-top: 6px; font-size: 11.5px; color: var(--text-muted);">Snap with phone camera, select from photo gallery, or browse files on PC</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="foundNoPhotoNotice" class="form-group sub-box" style="border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.08); padding: 10px 14px; margin-bottom: 12px;">
+          <span style="color: var(--accent-gold); font-weight: 700; font-size: 13px;"><i class="fa-solid fa-camera-retro"></i> No Photo Uploaded:</span>
+          <p style="font-size: 12px; color: var(--text-main); margin-top: 2px;">No photo? No problem! A sleek category icon will be used on your post card. Please write a detailed description below.</p>
+        </div>
+
+        <div class="form-group">
+          <label>Public Circumstances & Detailed Description</label>
+          <textarea id="foundDesc" rows="3" placeholder="Where & how was it found? (e.g. 'Found near Rainbow Falls concession stand under table #3. Has a small blue key tag...')"></textarea>
+        </div>
+
+        <div class="form-group highlight-box">
+          <label><i class="fa-solid fa-user-lock text-amber"></i> Hidden Verification Question (Blind Claim Shield)</label>
+          <p class="help-text">Weepers will ask people claiming this item to answer this question. Only correct matches will see your stash photo or safe zone appointment!</p>
+          <input type="text" id="foundVerificationQ" placeholder="e.g. What color is the microfiber cloth inside the case?">
+          <input type="text" id="foundVerificationA" placeholder="Expected answer (e.g. Pink cloth / small scratch on left arm)" style="margin-top: 8px;">
+        </div>
+
+        <div class="form-group">
+          <label>Return Method</label>
+          <div class="radio-cards">
+            <label class="radio-card">
+              <input type="radio" name="returnMethod" value="stash" checked>
+              <div class="radio-card-content">
+                <i class="fa-solid fa-box-archive text-amber"></i>
+                <div>
+                  <strong>Digital Stash ("Dead Drop")</strong>
+                  <span>Leave item stashed safely on-site. Photo & coordinates unlock only upon verification.</span>
+                </div>
+              </div>
+            </label>
+
+            <label class="radio-card">
+              <input type="radio" name="returnMethod" value="safezone">
+              <div class="radio-card-content">
+                <i class="fa-solid fa-shield-halved text-emerald"></i>
+                <div>
+                  <strong>Safe Public Exchange Zone</strong>
+                  <span>Meet at a pre-screened public monitored spot (Police station lobby, library, grocery).</span>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- STASH DETAILS SECTION -->
+        <div id="stashDetailSection" class="form-group sub-box">
+          <label><i class="fa-solid fa-camera"></i> Stash Location Photo & Micro-Instructions</label>
+          <input type="text" id="stashMicroLocation" placeholder="e.g. Tucked 3 inches under bench #4 inside hollow oak roots">
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-map-pin text-amber"></i> Exact Location & Draggable Map Pin</label>
+          <div class="location-search-box" style="position: relative; display: flex; align-items: center; background: rgba(0,0,0,0.3); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 8px; padding: 4px 10px; gap: 6px; margin-bottom: 8px;">
+            <i class="fa-solid fa-location-dot" style="color: var(--accent-gold);"></i>
+            <input type="text" id="foundZipInput" placeholder="Search location, venue, or ZIP (e.g. Rainbow Falls, 60007)..." autocomplete="off" style="background: transparent; border: none; outline: none; color: #fff; font-size: 13px; width: 100%;">
+            <button type="button" class="btn btn-outline btn-sm" id="foundGpsBtn" title="Use Live GPS Location" style="white-space: nowrap; font-size: 11px; padding: 5px 8px; border-color: rgba(245,158,11,0.4); color: var(--accent-gold);"><i class="fa-solid fa-crosshairs"></i> Near Me</button>
+            <button type="button" class="btn btn-emerald btn-sm" id="foundZipBtn" style="white-space: nowrap; font-size: 11.5px; padding: 5px 10px;"><i class="fa-solid fa-location-crosshairs"></i> Set Pin</button>
+
+            <!-- Found Modal Live Autocomplete Suggestions Menu -->
+            <div id="foundSuggestionsMenu" class="autocomplete-dropdown hidden" style="position: absolute; top: 100%; left: 0; right: 0; background: #0F172A; border: 1px solid var(--accent-gold); border-radius: 8px; margin-top: 6px; z-index: 3500; box-shadow: 0 10px 25px rgba(0,0,0,0.9); max-height: 200px; overflow-y: auto;"></div>
+          </div>
+          <div id="foundPickerMap" class="picker-map"></div>
+          <span class="help-text" id="foundCoordsText" style="color: #34D399; font-weight: 600; margin-top: 6px; display: block;"><i class="fa-solid fa-hand-pointer"></i> <strong>Tip:</strong> Click map OR drag the gold pin to adjust position.</span>
+        </div>
+
+        <button type="button" id="publishFoundSubmitBtn" class="btn btn-primary btn-block btn-lg"><i class="fa-solid fa-paper-plane"></i> Publish Found Item Notice</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: POST LOST NOTICE -->
+  <div class="modal-backdrop hidden" id="postLostModal">
+    <div class="modal-card">
+      <button class="modal-close" id="closeLostModalBtn">&times;</button>
+      <h2><i class="fa-solid fa-bullhorn text-purple"></i> Post a Lost Item Notice</h2>
+      <p class="modal-subtitle">Alert community finders with a fuzzy privacy location pin & suggested tip bounty.</p>
+
+      <form id="lostForm" class="app-form">
+        <div class="form-group">
+          <label>Lost Item Title</label>
+          <input type="text" id="lostTitle" placeholder="e.g. Lost Black Leather Wallet with Driving License">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Category</label>
+            <select id="lostCategory">
+              <option value="wallets">Wallets, Cards & IDs</option>
+              <option value="eyewear">Eyewear & Accessories</option>
+              <option value="electronics">Electronics & Devices</option>
+              <option value="keys">Keys & Locksmith</option>
+              <option value="jewelry">Jewelry & Watches</option>
+              <option value="bags">Bags & Clothing</option>
+              <option value="other">Other Treasures</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label><i class="fa-solid fa-camera text-purple"></i> Item Photo (Camera / Gallery / PC File)</label>
+            <div class="photo-upload-dropzone" style="border: 2px dashed rgba(139, 92, 246, 0.4); border-radius: 8px; padding: 14px; text-align: center; background: rgba(0,0,0,0.25);">
+              <input type="file" id="lostFileInput" accept="image/*" style="display: none;">
+              <input type="file" id="lostCameraInput" accept="image/*" capture="environment" style="display: none;">
+              
+              <div id="lostPhotoPreviewBox" class="hidden" style="margin-bottom: 10px; position: relative; display: inline-block;">
+                <img id="lostPhotoPreviewImg" src="" style="max-height: 130px; border-radius: 6px; border: 1px solid var(--accent-purple); object-fit: contain;">
+                <button type="button" id="removeLostPhotoBtn" style="position: absolute; top: -6px; right: -6px; background: #EF4444; color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center;">&times;</button>
+              </div>
+
+              <div id="lostUploadBtnGroup" style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+                <button type="button" class="btn btn-outline btn-sm" id="btnLostCamera"><i class="fa-solid fa-camera text-purple"></i> Take Photo (Camera)</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnLostBrowse"><i class="fa-solid fa-folder-open text-emerald"></i> Gallery / PC File</button>
+              </div>
+              <span class="help-text" style="display: block; margin-top: 6px; font-size: 11.5px; color: var(--text-muted);">Snap with phone camera, select from photo gallery, or browse files on PC</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Suggested Thank-You Tip Bounty</label>
+          <input type="text" id="lostBounty" placeholder="e.g. $30 Tip via Venmo/CashApp">
+        </div>
+
+        <div id="lostNoPhotoNotice" class="form-group sub-box" style="border-color: rgba(139, 92, 246, 0.4); background: rgba(139, 92, 246, 0.08); padding: 10px 14px; margin-bottom: 12px;">
+          <span style="color: var(--accent-purple); font-weight: 700; font-size: 13px;"><i class="fa-solid fa-align-left"></i> Descriptive Post (No Photo):</span>
+          <p style="font-size: 12px; color: var(--text-main); margin-top: 2px;">Since no photo is uploaded, your post will display a sleek category icon. Be sure to describe unique marks, brand, or color details below!</p>
+        </div>
+
+        <div class="form-group">
+          <label>Description & Sentimental Details</label>
+          <textarea id="lostDesc" rows="3" placeholder="Describe where you think it fell, time frame, and distinguishing marks..."></textarea>
+        </div>
+
+        <div class="form-group highlight-box purple-box">
+          <label><i class="fa-solid fa-user-shield text-purple"></i> Privacy Shield Location & Draggable Radius Pin</label>
+          <div class="location-search-box" style="position: relative; display: flex; align-items: center; background: rgba(0,0,0,0.3); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 8px; padding: 4px 10px; gap: 6px; margin-bottom: 8px;">
+            <i class="fa-solid fa-location-dot" style="color: var(--accent-purple);"></i>
+            <input type="text" id="lostZipInput" placeholder="Search location, venue, or ZIP (e.g. Rainbow Falls, 60007)..." autocomplete="off" style="background: transparent; border: none; outline: none; color: #fff; font-size: 13px; width: 100%;">
+            <button type="button" class="btn btn-outline btn-sm" id="lostGpsBtn" title="Use Live GPS Location" style="white-space: nowrap; font-size: 11px; padding: 5px 8px; border-color: rgba(139,92,246,0.4); color: var(--accent-purple);"><i class="fa-solid fa-crosshairs"></i> Near Me</button>
+            <button type="button" class="btn btn-purple btn-sm" id="lostZipBtn" style="white-space: nowrap; font-size: 11.5px; padding: 5px 10px;"><i class="fa-solid fa-location-crosshairs"></i> Set Pin</button>
+
+            <!-- Lost Modal Live Autocomplete Suggestions Menu -->
+            <div id="lostSuggestionsMenu" class="autocomplete-dropdown hidden" style="position: absolute; top: 100%; left: 0; right: 0; background: #0F172A; border: 1px solid var(--accent-purple); border-radius: 8px; margin-top: 6px; z-index: 3500; box-shadow: 0 10px 25px rgba(0,0,0,0.9); max-height: 200px; overflow-y: auto;"></div>
+          </div>
+          <p class="help-text" style="margin-bottom: 6px;">Weepers will broadcast a broad 0.5-mile circle around this pin to protect your home privacy.</p>
+          <div id="lostPickerMap" class="picker-map"></div>
+          <span class="help-text" id="lostCoordsText" style="color: #A7F3D0; font-weight: 600; margin-top: 6px; display: block;"><i class="fa-solid fa-hand-pointer"></i> <strong>Tip:</strong> Click map OR drag purple pin to set search epicenter.</span>
+        </div>
+
+        <button type="button" id="publishLostSubmitBtn" class="btn btn-purple btn-block btn-lg"><i class="fa-solid fa-broadcast-tower"></i> Broadcast Lost Notice</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: USER AUTHENTICATION & PROFILE REGISTRATION -->
+  <div class="modal-backdrop hidden" id="authModal">
+    <div class="modal-card" style="max-width: 480px;">
+      <button class="modal-close" id="closeAuthModalBtn">&times;</button>
+      <div style="text-align: center; margin-bottom: 18px;">
+        <h2 style="font-size: 22px; color: var(--accent-emerald);"><i class="fa-solid fa-shield-halved"></i> Join Weepers Community</h2>
+        <p class="modal-subtitle" style="font-size: 13px;">Create your profile to post lost/found property, build your Aura rating, and collect thank-you bounties.</p>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div style="display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;">
+        <button type="button" id="tabAuthSignUp" class="btn btn-emerald btn-sm" style="flex: 1;">Create Profile</button>
+        <button type="button" id="tabAuthLogIn" class="btn btn-outline btn-sm" style="flex: 1;">Log In</button>
+      </div>
+
+      <!-- Sign Up Form -->
+      <form id="signUpForm" class="app-form" onsubmit="window.app.handleSignUpSubmit(event)">
+        <!-- Invisible Honeypot Field for Anti-Bot Protection -->
+        <input type="text" id="botHoneypot" style="display: none;" tabindex="-1" autocomplete="off">
+
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="signUpName" placeholder="e.g. Sarah Jenkins">
+        </div>
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="signUpEmail" placeholder="e.g. sarah.jenkins@example.com">
+        </div>
+
+        <div class="form-group">
+          <label>Account Password</label>
+          <input type="password" id="signUpPassword" placeholder="Minimum 6 characters">
+        </div>
+
+        <div class="form-group highlight-box">
+          <label><i class="fa-solid fa-wallet text-gold"></i> Voluntary Thank-You Tip Handles (Optional)</label>
+          <p class="help-text">Where finders/owners can send you voluntary thank-you tips.</p>
+          <input type="text" id="signUpVenmo" placeholder="Venmo Handle (e.g. @Sarah-Jenkins-88)" style="margin-bottom: 8px;">
+          <input type="text" id="signUpCashApp" placeholder="CashApp Tag (e.g. $SarahJenkins88)">
+        </div>
+
+        <button type="submit" id="submitSignUpBtn" class="btn btn-emerald btn-block btn-lg"><i class="fa-solid fa-user-plus"></i> Create My Weepers Profile</button>
+      </form>
+
+      <!-- Log In Form -->
+      <form id="logInForm" class="app-form hidden" onsubmit="window.app.handleLogInSubmit(event)">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="logInEmail" placeholder="e.g. alex.rivera@weepers.org">
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="logInPassword" placeholder="Enter password">
+        </div>
+
+        <button type="submit" id="submitLogInBtn" class="btn btn-primary btn-block btn-lg"><i class="fa-solid fa-right-to-bracket"></i> Log In to Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION TOAST -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- PUBLIC IP & LEGAL PROTECTION FOOTER -->
+  <footer class="app-legal-footer" style="text-align: center; padding: 20px 24px; margin-top: 40px; border-top: 1px solid rgba(255, 255, 255, 0.08); background: rgba(11, 15, 25, 0.95); font-size: 12px; color: #94A3B8;">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; align-items: center;">
+      <div>Copyright © 2026 <strong>Weepers LLC</strong>. All Rights Reserved.</div>
+      <div><strong>Weepers™</strong> and <strong>"Lost Something? Someone Found It."™</strong> are trademarks of Weepers LLC.</div>
+      <div style="color: #10B981; font-weight: 600;"><i class="fa-solid fa-shield-halved"></i> Protected by Patent Pending Two-Tier Verification & Zero-Custody Safety Protocol.</div>
+    </div>
+  </footer>
+
+  <!-- Load Mobile & Desktop Native Hardware Bridges -->
+  <script src="backend-sdk.js"></script>
+  <script src="mobile-native.js"></script>
+  <script src="desktop-native.js"></script>
+  <script src="app.js"></script>
+
+  <!-- PWA Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then(reg => {
+          console.log('⚡ Weepers PWA Service Worker registered:', reg.scope);
+        }).catch(err => {
+          console.warn('PWA Service Worker registration failed:', err);
+        });
+      });
+    }
+  </script>
+  <!-- MOBILE NATIVE BOTTOM DOCK NAV -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav">
+    <button class="mobile-nav-btn active" id="mobNavExploreBtn" onclick="window.app.switchView('explore')">
+      <i class="fa-solid fa-map-location-dot"></i>
+      <span>Explore</span>
+    </button>
+    <button class="mobile-nav-btn" id="mobNavSafeZonesBtn" onclick="window.app.switchView('safezones')">
+      <i class="fa-solid fa-shield-halved"></i>
+      <span>Safe Zones</span>
+    </button>
+    <button class="mobile-nav-fab" id="mobNavPostFab" onclick="document.getElementById('postFoundModal').classList.remove('hidden')" title="Post Found Item">
+      <i class="fa-solid fa-plus"></i>
+    </button>
+    <button class="mobile-nav-btn" id="mobNavProfileBtn" onclick="window.app.switchView('profile')">
+      <i class="fa-solid fa-user"></i>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+</body>
+</html>
