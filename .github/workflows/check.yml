@@ -15,4 +15,4 @@ jobs:
       - name: Check every script parses
         run: for f in *.js api/*.js; do node --check "$f"; done
       - name: No keys committed
-        run: "! grep -rnE 'eyJhbGci|service_role' --include='*.js' --include='*.html' ."
+        run: "! grep -rnE 'eyJhbGci[A-Za-z0-9_-]{20,}|sb_secret_' --include='*.js' --include='*.html' ."
