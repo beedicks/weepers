@@ -2,7 +2,7 @@
    WEEPERS SERVICE WORKER (PWA Offline Caching & Background Sync)
    ========================================================================== */
 
-const CACHE_NAME = 'weepers-v1.0';
+const CACHE_NAME = 'weepers-v1.1';
 const ASSETS = [
   './',
   './index.html',

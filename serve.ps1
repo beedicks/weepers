@@ -1,45 +1,46 @@
-$port = 8080
+# Weepers local web server (Windows PowerShell, no install needed)
+# Usage:  powershell -ExecutionPolicy Bypass -File .\serve.ps1  [-Port 8080]
+# Serves this folder on http://localhost only. Press Ctrl+C to stop.
+param([int]$Port = 8080)
+
+$root = (Resolve-Path $PSScriptRoot).Path
 $listener = New-Object System.Net.HttpListener
-$listener.Prefixes.Add("http://localhost:$port/")
-try {
-    $listener.Prefixes.Add("http://+:$port/")
-} catch {
-    # Non-admin fallback to localhost
-}
+$listener.Prefixes.Add("http://localhost:$Port/")
 $listener.Start()
-Write-Host "Weepers App Web Server listening on http://localhost:$port/ and Local Area Network"
+Write-Host "Weepers running at http://localhost:$Port/  (Ctrl+C to stop)"
 
-$root = "c:\Users\BrianDixon\Documents\Antigravity-Weepers_App"
+$types = @{
+  ".html" = "text/html; charset=utf-8"; ".css" = "text/css; charset=utf-8";
+  ".js" = "application/javascript; charset=utf-8"; ".json" = "application/json";
+  ".svg" = "image/svg+xml"; ".jpg" = "image/jpeg"; ".jpeg" = "image/jpeg"; ".png" = "image/png"
+}
 
-while ($listener.IsListening) {
+try {
+  while ($listener.IsListening) {
     $context = $listener.GetContext()
-    $request = $context.Request
     $response = $context.Response
-    
-    $localPath = $request.Url.LocalPath
-    if ($localPath -eq "/") { $localPath = "/index.html" }
-    
-    $filePath = Join-Path $root $localPath.TrimStart('/')
-    
-    if (Test-Path $filePath -PathType Leaf) {
-        $bytes = [System.IO.File]::ReadAllBytes($filePath)
-        
+    try {
+      $localPath = [Uri]::UnescapeDataString($context.Request.Url.AbsolutePath)
+      if ($localPath -eq "/") { $localPath = "/index.html" }
+      $filePath = [System.IO.Path]::GetFullPath((Join-Path $root $localPath.TrimStart('/')))
+
+      # Refuse anything outside this folder (e.g. /../../Windows/...)
+      if (-not $filePath.StartsWith($root, [System.StringComparison]::OrdinalIgnoreCase) -or
+          -not (Test-Path $filePath -PathType Leaf)) {
+        $response.StatusCode = 404
+      } else {
         $ext = [System.IO.Path]::GetExtension($filePath).ToLower()
-        switch ($ext) {
-            ".html" { $response.ContentType = "text/html" }
-            ".css"  { $response.ContentType = "text/css" }
-            ".js"   { $response.ContentType = "application/javascript" }
-            ".jpg"  { $response.ContentType = "image/jpeg" }
-            ".jpeg" { $response.ContentType = "image/jpeg" }
-            ".png"  { $response.ContentType = "image/png" }
-            ".svg"  { $response.ContentType = "image/svg+xml" }
-            default { $response.ContentType = "application/octet-stream" }
-        }
-        
+        $response.ContentType = if ($types.ContainsKey($ext)) { $types[$ext] } else { "application/octet-stream" }
+        $bytes = [System.IO.File]::ReadAllBytes($filePath)
         $response.ContentLength64 = $bytes.Length
         $response.OutputStream.Write($bytes, 0, $bytes.Length)
-    } else {
-        $response.StatusCode = 404
+      }
+    } catch {
+      $response.StatusCode = 500
+    } finally {
+      $response.Close()
     }
-    $response.Close()
+  }
+} finally {
+  $listener.Stop()
 }

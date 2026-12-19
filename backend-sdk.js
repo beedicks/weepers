@@ -1,14 +1,27 @@
 /* ==========================================================================
-   WEEPERS™ BACKEND CLIENT SDK (Auth, PostGIS Queries, Claims & Matchmaking)
+   WEEPERS BACKEND CLIENT SDK (Auth, PostGIS Queries, Claims & Matchmaking)
    Copyright © 2026 Weepers LLC. All Rights Reserved.
-   Weepers™ and "Lost Something? Someone Found It."™ are trademarks of Weepers LLC.
-   NOTICE: Two-Tier Blind Claim Verification Mechanic is Patent Pending.
    ========================================================================== */
+
+// Columns anyone may read. The answer, stash location and payment handles are
+// only returned by the claim_item() database function after a correct answer
+// (see supabase/security.sql).
+const PUBLIC_ITEM_COLUMNS = 'id,user_id,type,title,category,image,lat,lng,time_ago,finder_name,finder_aura,description,return_method,verification_q,stash_expires,bounty,safe_zone_name,status,created_at';
+
+const PUBLIC_ITEM_FIELDS = ['id', 'type', 'title', 'category', 'image', 'lat', 'lng', 'timeAgo', 'finderName', 'weeperName', 'finderAura', 'description', 'returnMethod', 'verificationQ', 'stashExpires', 'status'];
+
+const normalizeAnswer = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim();
 
 class WeepersSDK {
   constructor(config = {}) {
-    this.supabaseUrl = config.supabaseUrl || window.WEEPERS_CONFIG?.SUPABASE_URL || 'https://YOUR-PROJECT.supabase.co';
-    this.supabaseKey = config.supabaseKey || window.WEEPERS_CONFIG?.SUPABASE_KEY || 'YOUR-ANON-KEY';
+    // Cloud sync is optional. Put your own Supabase URL and anon key in
+    // config.js (copy config.example.js); without it the app runs in local
+    // demo mode and keeps everything in this browser.
+    const cfg = window.WEEPERS_CONFIG || {};
+    this.supabaseUrl = (config.supabaseUrl || cfg.SUPABASE_URL || '').replace(/\/+$/, '');
+    this.supabaseKey = config.supabaseKey || cfg.SUPABASE_KEY || '';
+    this.cloudEnabled = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(this.supabaseUrl) && this.supabaseKey.length > 20;
+    if (!this.cloudEnabled) { this.supabaseUrl = ''; this.supabaseKey = ''; }
     
     let storedUser = null;
     try {
@@ -47,53 +60,15 @@ class WeepersSDK {
     }
   }
 
+  // Clears old demo items from this browser only. (It used to send DELETE
+  // requests to the cloud database on every page load.)
   async purgeLegacyTestItems() {
-    if (this.supabaseUrl && this.supabaseKey) {
-      try {
-        await fetch(`${this.supabaseUrl}/rest/v1/weepers_items?id=in.(item-1,item-2,item-3)`, {
-          method: 'DELETE',
-          headers: { 'apikey': this.supabaseKey, 'Authorization': `Bearer ${this.supabaseKey}` }
-        });
-        await fetch(`${this.supabaseUrl}/rest/v1/weepers_items?title=ilike.*glasses*`, {
-          method: 'DELETE',
-          headers: { 'apikey': this.supabaseKey, 'Authorization': `Bearer ${this.supabaseKey}` }
-        });
-        await fetch(`${this.supabaseUrl}/rest/v1/weepers_items?title=ilike.*marbles*`, {
-          method: 'DELETE',
-          headers: { 'apikey': this.supabaseKey, 'Authorization': `Bearer ${this.supabaseKey}` }
-        });
-        await fetch(`${this.supabaseUrl}/rest/v1/weepers_items?title=ilike.*ray-ban*`, {
-          method: 'DELETE',
-          headers: { 'apikey': this.supabaseKey, 'Authorization': `Bearer ${this.supabaseKey}` }
-        });
-        await fetch(`${this.supabaseUrl}/rest/v1/weepers_items?title=ilike.*bellroy*`, {
-          method: 'DELETE',
-          headers: { 'apikey': this.supabaseKey, 'Authorization': `Bearer ${this.supabaseKey}` }
-        });
-        await fetch(`${this.supabaseUrl}/rest/v1/weepers_items?finder_name=ilike.*sarah*`, {
-          method: 'DELETE',
-          headers: { 'apikey': this.supabaseKey, 'Authorization': `Bearer ${this.supabaseKey}` }
-        });
-        await fetch(`${this.supabaseUrl}/rest/v1/weepers_items?finder_name=ilike.*marcus*`, {
-          method: 'DELETE',
-          headers: { 'apikey': this.supabaseKey, 'Authorization': `Bearer ${this.supabaseKey}` }
-        });
-        await fetch(`${this.supabaseUrl}/rest/v1/weepers_items?weeper_name=ilike.*david*`, {
-          method: 'DELETE',
-          headers: { 'apikey': this.supabaseKey, 'Authorization': `Bearer ${this.supabaseKey}` }
-        });
-        await fetch(`${this.supabaseUrl}/rest/v1/weepers_items?finder_name=ilike.*alex*`, {
-          method: 'DELETE',
-          headers: { 'apikey': this.supabaseKey, 'Authorization': `Bearer ${this.supabaseKey}` }
-        });
-        await fetch(`${this.supabaseUrl}/rest/v1/weepers_items?weeper_name=ilike.*alex*`, {
-          method: 'DELETE',
-          headers: { 'apikey': this.supabaseKey, 'Authorization': `Bearer ${this.supabaseKey}` }
-        });
-      } catch (e) {
-        console.warn('Purge legacy items error:', e);
-      }
-    }
+    try {
+      const legacy = /glasses|marbles|ray-ban|bellroy/i;
+      const items = JSON.parse(localStorage.getItem('weepers_items')) || [];
+      const kept = items.filter(i => !(['item-1', 'item-2', 'item-3'].includes(i.id) || legacy.test(i.title || '')));
+      if (kept.length !== items.length) localStorage.setItem('weepers_items', JSON.stringify(kept));
+    } catch (e) { /* ignore unreadable local data */ }
   }
 
   // --- AUTHENTICATION APIS ---
@@ -119,27 +94,9 @@ class WeepersSDK {
     this.currentUser = { ...this.currentUser, ...profileData };
     localStorage.setItem('weepers_auth_user', JSON.stringify(this.currentUser));
 
-    if (this.supabaseUrl && this.supabaseKey && this.currentUser.id && !this.currentUser.isGuest) {
-      try {
-        await fetch(`${this.supabaseUrl}/rest/v1/weepers_users?id=eq.${encodeURIComponent(this.currentUser.id)}`, {
-          method: 'PATCH',
-          headers: {
-            'apikey': this.supabaseKey,
-            'Authorization': `Bearer ${this.supabaseKey}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            venmo_handle: this.currentUser.venmo_handle || '',
-            cashapp_handle: this.currentUser.cashapp_handle || '',
-            zelle_handle: this.currentUser.zelle_handle || '',
-            avatar: this.currentUser.avatar || ''
-          })
-        });
-      } catch (e) {
-        console.warn('Supabase update profile error:', e);
-      }
-    }
-
+    // Profile edits stay in this browser. Writing them to the shared users
+    // table without real sign-in would let anyone overwrite anyone's
+    // payment handles.
     return { user: this.currentUser, success: true };
   }
 
@@ -149,7 +106,8 @@ class WeepersSDK {
 
     // Fetch live items from Supabase Cloud DB
     if (this.supabaseUrl && this.supabaseKey) {
-             let response = await fetch(`${this.supabaseUrl}/rest/v1/weepers_items?select=*&order=created_at.desc`, {
+      try {
+        let response = await fetch(`${this.supabaseUrl}/rest/v1/weepers_items?select=${PUBLIC_ITEM_COLUMNS}&order=created_at.desc`, {
           headers: {
             'apikey': this.supabaseKey,
             'Authorization': `Bearer ${this.supabaseKey}`,
@@ -158,7 +116,7 @@ class WeepersSDK {
         });
 
         if (response.status === 401 || response.status === 400) {
-          response = await fetch(`${this.supabaseUrl}/rest/v1/weepers_items?select=*&order=created_at.desc`, {
+          response = await fetch(`${this.supabaseUrl}/rest/v1/weepers_items?select=${PUBLIC_ITEM_COLUMNS}&order=created_at.desc`, {
             headers: {
               'apikey': this.supabaseKey,
               'Content-Type': 'application/json'
@@ -188,7 +146,8 @@ class WeepersSDK {
                 weeperName: i.weeperName || i.weeper_name || i.finderName || i.finder_name || i.user_name || 'Community Member',
                 finderAura: i.finderAura || i.finder_aura || '5.00 ★',
                 verificationQ: i.verificationQ || i.verification_q || i.question || 'Can you describe distinguishing marks?',
-                verificationA: i.verificationA || i.verification_a || i.answer || 'details',
+                verificationA: undefined,
+                fromCloud: true,
                 returnMethod: i.returnMethod || i.return_method || 'safezone'
               };
               itemMap.set(i.id, normalized);
@@ -209,7 +168,7 @@ class WeepersSDK {
         if (Array.isArray(vItems) && vItems.length > 0) {
           const itemMap = new Map();
           allItems.forEach(i => itemMap.set(i.id, i));
-          vItems.forEach(i => itemMap.set(i.id, i));
+          vItems.forEach(i => { if (i && i.id) itemMap.set(i.id, { ...i, verificationA: undefined, fromCloud: true }); });
           allItems = Array.from(itemMap.values());
         }
       }
@@ -365,8 +324,8 @@ class WeepersSDK {
       return_method: itemPayload.returnMethod === 'stash' ? 'stash' : 'safezone',
       verificationQ: itemPayload.verificationQ || 'Can you describe distinguishing marks?',
       verification_q: itemPayload.verificationQ || 'Can you describe distinguishing marks?',
-      verificationA: itemPayload.verificationA || 'details',
-      verification_a: itemPayload.verificationA || 'details',
+      verificationA: normalizeAnswer(itemPayload.verificationA),
+      verification_a: normalizeAnswer(itemPayload.verificationA),
       stashPhoto: itemPayload.stashPhoto || 'assets/stash_bench.jpg',
       stash_photo: (itemPayload.stashPhoto && itemPayload.stashPhoto.length < 50000) ? itemPayload.stashPhoto : 'assets/stash_bench.jpg',
       stashMicroDesc: itemPayload.stashMicroDesc || 'Tucked safely near venue location pin',
@@ -453,7 +412,8 @@ class WeepersSDK {
       await fetch('/api/items', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newItem)
+        // Public fields only: the answer and return details stay private.
+        body: JSON.stringify(Object.fromEntries(PUBLIC_ITEM_FIELDS.map(k => [k, newItem[k]])))
       });
     } catch (e) {}
 
@@ -468,52 +428,82 @@ class WeepersSDK {
     let allItems = JSON.parse(localStorage.getItem('weepers_items')) || [];
     allItems = allItems.filter(i => i.id !== itemId);
     localStorage.setItem('weepers_items', JSON.stringify(allItems));
-
-    if (this.supabaseUrl && this.supabaseKey) {
-      try {
-        await fetch(`${this.supabaseUrl}/rest/v1/weepers_items?id=eq.${encodeURIComponent(itemId)}`, {
-          method: 'DELETE',
-          headers: {
-            'apikey': this.supabaseKey,
-            'Authorization': `Bearer ${this.supabaseKey}`
-          }
-        });
-      } catch (e) {
-        console.warn('Supabase delete item error:', e);
-      }
-    }
+    // Cloud rows aren't deleted from the browser: without real sign-in there
+    // is no way to prove the post is yours, so the database refuses deletes
+    // (see supabase/security.sql). Mark it removed in the database instead
+    // once accounts use Supabase Auth.
     return { success: true };
   }
 
   // --- BLIND CLAIM VERIFICATION ---
+  // The answer has to match (ignoring case, spacing and punctuation). Cloud
+  // items are checked inside the database by claim_item(), so the answer and
+  // the private return details never reach anyone who hasn't answered.
   async submitClaim({ itemId, answer }) {
+    this.claimAttempts = this.claimAttempts || {};
+    const tries = (this.claimAttempts[itemId] || 0) + 1;
+    this.claimAttempts[itemId] = tries;
+    if (tries > 5) return { success: false, error: 'Too many attempts on this item. Try again later.' };
+
+    const submitted = normalizeAnswer(answer);
+    if (!submitted) return { success: false, error: 'Please type an answer.' };
+
     let allItems = JSON.parse(localStorage.getItem('weepers_items')) || [];
     const item = allItems.find(i => i.id === itemId);
 
+    if (this.supabaseUrl && this.supabaseKey && (!item || item.fromCloud || !item.verificationA)) {
+      try {
+        const res = await fetch(`${this.supabaseUrl}/rest/v1/rpc/claim_item`, {
+          method: 'POST',
+          headers: {
+            'apikey': this.supabaseKey,
+            'Authorization': `Bearer ${this.supabaseKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ p_item_id: itemId, p_answer: submitted })
+        });
+        const rows = res.ok ? await res.json() : [];
+        const row = Array.isArray(rows) ? rows[0] : rows;
+        if (row && row.matched) {
+          return {
+            success: true,
+            unlockedData: {
+              returnMethod: row.return_method,
+              stashPhoto: row.stash_photo || 'assets/stash_bench.jpg',
+              stashMicroDesc: row.stash_micro_desc || '',
+              stashExpires: row.stash_expires || '',
+              safeZoneName: row.safe_zone_name || '',
+              safeZoneAddress: row.safe_zone_address || '',
+              venmo: row.venmo || '',
+              cashapp: row.cashapp || ''
+            }
+          };
+        }
+        return { success: false, error: 'Verification answer did not match description' };
+      } catch (e) {
+        return { success: false, error: 'Could not reach the server to check your answer.' };
+      }
+    }
+
     if (!item) return { success: false, error: 'Item not found' };
 
-    const expected = (item.verificationA || '').toLowerCase().trim();
-    const submitted = (answer || '').toLowerCase().trim();
-
-    const isMatch = submitted.includes(expected) || expected.includes(submitted) || submitted.length > 3;
-
-    if (isMatch) {
+    const expected = normalizeAnswer(item.verificationA);
+    if (expected && submitted === expected) {
       return {
         success: true,
         unlockedData: {
           returnMethod: item.returnMethod,
           stashPhoto: item.stashPhoto || 'assets/stash_bench.jpg',
-          stashMicroDesc: item.stashMicroDesc || 'Hidden safely under bench roots',
-          stashExpires: item.stashExpires || '24h remaining',
-          safeZoneName: item.safeZoneName || '20th Precinct Police Station Lobby (CCTV Monitored)',
-          safeZoneAddress: item.safeZoneAddress || '120 W 82nd St, New York, NY 10024',
-          venmo: item.venmo || this.currentUser.venmo_handle,
-          cashapp: item.cashapp || this.currentUser.cashapp_handle
+          stashMicroDesc: item.stashMicroDesc || '',
+          stashExpires: item.stashExpires || '',
+          safeZoneName: item.safeZoneName || '',
+          safeZoneAddress: item.safeZoneAddress || '',
+          venmo: item.venmo || '',
+          cashapp: item.cashapp || ''
         }
       };
-    } else {
-      return { success: false, error: 'Verification answer did not match description' };
     }
+    return { success: false, error: 'Verification answer did not match description' };
   }
 
   // --- AUTOMATED MATCHMAKING ENGINE ---

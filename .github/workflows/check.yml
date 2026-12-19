@@ -1,0 +1,18 @@
+name: Syntax check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Check every script parses
+        run: for f in *.js api/*.js; do node --check "$f"; done
+      - name: No keys committed
+        run: "! grep -rnE 'eyJhbGci|service_role' --include='*.js' --include='*.html' ."

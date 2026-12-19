@@ -1,15 +1,13 @@
-# WEEPERS™ APPLICATION — TERMS OF SERVICE & LEGAL DISCLAIMERS
+# WEEPERS APPLICATION — TERMS OF SERVICE & LEGAL DISCLAIMERS
 
 **Last Updated:** July 24, 2026  
 **Effective Date:** Immediate upon user registration or access.  
-**Legal Entity:** Weepers LLC ("Company", "Weepers™", "We", "Us")
+**Legal Entity:** Weepers LLC ("Company", "Weepers", "We", "Us")
 
 > IMPORTANT LEGAL NOTICE: PLEASE READ THESE TERMS OF SERVICE CAREFULLY BEFORE USING THE WEEPERS APPLICATION. BY ACCESSING OR USING WEEPERS, YOU AGREE TO BE BOUND BY ALL TERMS, CONDITIONS, AND DISCLAIMERS CONTAINED HEREIN. IF YOU DO NOT AGREE, DO NOT ACCESS OR USE THE APPLICATION.
 
-### 0. INTELLECTUAL PROPERTY & TRADEMARKS
-0.1. **Trademark Notice**: `Weepers™`, the Weepers Shield Logo, and `"Lost Something? Someone Found It."™` are trademarks and brand assets of Weepers LLC. All rights reserved.  
-0.2. **Copyright & Source Code**: Copyright © 2026 Weepers LLC. All source code, user interfaces, vector graphics, software mechanics, and documentation are proprietary works protected under US and international copyright law.  
-0.3. **Patent Pending**: The Two-Tier Blind Claim Verification process and spatial matchmaking system incorporated in the application are subject to Patent Pending status.
+### 0. INTELLECTUAL PROPERTY
+0.1. **Copyright & Source Code**: Copyright © 2026 Weepers LLC. All source code, user interfaces, vector graphics, software mechanics, and documentation are proprietary works protected under US and international copyright law.  
 
 1. NATURE OF THE PLATFORM (PURE INFORMATION DIRECTORY)
 1.1. No Custody or Possession: Weepers ("the Platform", "Company", "We", "Us") operates strictly as a peer-to-peer information directory connecting independent individuals who have lost or found personal property. Weepers NEVER takes physical custody, control, possession, bailment, or stewardship of any item listed on the platform.

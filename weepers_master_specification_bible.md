@@ -1,6 +1,6 @@
-# 🛡️ WEEPERS™ MASTER SYSTEM SPECIFICATION & PRODUCT BIBLE
+# 🛡️ WEEPERS MASTER SYSTEM SPECIFICATION & PRODUCT BIBLE
 **Version**: 3.0.0 (Comprehensive Master Product & Technical Specification)  
-**Legal Notice**: Copyright © 2026 Weepers LLC. All Rights Reserved. **Weepers™**, *"Lost Something? Someone Found It."*™, and **Weepers Tails & Paws™** are registered trademarks of Weepers LLC. Two-Tier Blind Claim Verification Mechanic is Patent-Pending.  
+**Legal Notice**: Copyright © 2026 Weepers LLC. All Rights Reserved.  
 **Target Audience**: Development Teams, Product Managers, & AI Code Generators (Codex, Claude, Grok, Gemini, ChatGPT).
 
 ---
@@ -8,10 +8,10 @@
 ## 1. 🎯 EXECUTIVE SUMMARY & CORE PHILOSOPHY
 
 ### 1.1 Mission Statement
-Weepers™ is a community-driven property & pet recovery platform connecting finders of lost items and animals with their rightful owners through verified safe public exchange zones, digital stashes ("dead drops"), zero-fee community thank-you tipping, and live community sighting trails.
+Weepers is a community-driven property & pet recovery platform connecting finders of lost items and animals with their rightful owners through verified safe public exchange zones, digital stashes ("dead drops"), zero-fee community thank-you tipping, and live community sighting trails.
 
 ### 1.2 The Zero-Custody Principle
-Weepers™ operates under a **Strict Zero-Custody Model**. The platform:
+Weepers operates under a **Strict Zero-Custody Model**. The platform:
 - **NEVER** takes physical possession, custody, warehousing, or transit control of any property or animal.
 - **NEVER** acts as a bailee, shipping broker, or physical animal shelter.
 - Connects finders, pet owners, and community walkers directly via digital coordinates, pre-screened public safe spots, sighting pins, or encrypted challenge-gated messaging.
@@ -25,7 +25,7 @@ Weepers™ operates under a **Strict Zero-Custody Model**. The platform:
 
 ## 2. 🛠️ CORE SYSTEM FUNCTIONALITY & CAPABILITIES ("THINGS TO DO")
 
-### 2.1 🐾 Weepers Tails & Paws™ (Core Lost Pet Recovery Workflow)
+### 2.1 🐾 Weepers Tails & Paws (Core Lost Pet Recovery Workflow)
 - **Pet-Specific Categories**: Specialized classifications for Dogs, Cats, Birds, Microchipped Pets, and Farm/Exotic Animals.
 - **Detailed Pet Profiles**: Fields for Breed, Primary/Secondary Colors, Markings, Collar/Tag details, Spayed/Neutered status, Medical/Dietary needs, and Temperament (*"Friendly / Responds to name"*, *"Fearful / Do Not Chase"*).
 - **Microchip Blind Verification Shield**: Pet owners can store their animal's secret microchip ID number as a Blind Claim verification key to confirm ownership before releasing meeting coordinates.
@@ -49,7 +49,7 @@ Weepers™ operates under a **Strict Zero-Custody Model**. The platform:
 - **Levenshtein Fuzzy Matcher**: Tolerates 1-2 character typos (e.g. `wlet` ➔ `wallet`, `sunglases` ➔ `sunglasses`).
 - **Synonym Lookup Table**: Matches aliases across wallets, sunglasses, keys, phones, bags, jewelry, watches, and pets.
 
-### 2.5 🔒 Two-Tier Blind Claim Verification Shield (Patent-Pending)
+### 2.5 🔒 Two-Tier Blind Claim Verification Shield
 - **Tier 1 (Public View)**: General title, category badge, radius distance, and bounty. Exact stash photos and addresses remain locked.
 - **Tier 2 (Blind Challenge)**: Claimants submit an answer to the finder's secret question (or pet microchip ID).
 - **Unlock Trigger**: Correct answer unlocks stash micro-photo, precise coordinates, or safe exchange appointment details.

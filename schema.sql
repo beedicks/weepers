@@ -1,9 +1,11 @@
 -- ==========================================================================
--- WEEPERS™ DATABASE SCHEMA & POSTGIS SPATIAL FUNCTIONS
+-- WEEPERS DATABASE SCHEMA & POSTGIS SPATIAL FUNCTIONS
 -- Copyright © 2026 Weepers LLC. All Rights Reserved.
--- Weepers™ and "Lost Something? Someone Found It."™ are trademarks of Weepers LLC.
--- NOTICE: Two-Tier Blind Verification & Spatial Matchmaker is Patent Pending.
 -- Database Engine: PostgreSQL 15+ with PostGIS Extension
+--
+-- NOTE: this is the target data model from the spec. The current web app
+-- still uses two simpler tables (weepers_items, weepers_users); lock those
+-- down with supabase/security.sql.
 -- ==========================================================================
 
 -- Enable PostGIS Spatial Extension & UUID Generator

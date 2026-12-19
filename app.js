@@ -5,6 +5,21 @@
 // Initial fallback seed data if local storage empty (Empty for pure live user data)
 const INITIAL_ITEMS = [];
 
+// --- HTML ESCAPING ---------------------------------------------------------
+// Item titles, descriptions, names and places come from other users (and the
+// cloud database), so escape them before they go into innerHTML templates.
+const esc = (v) => String(v == null ? '' : v)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+// A JS string literal that is safe inside an onclick="..." attribute.
+const jsArg = (v) => esc(JSON.stringify(String(v == null ? '' : v)));
+// Only allow http(s), relative, data:image and blob: URLs for images.
+const safeUrl = (u) => {
+  const s = String(u || '').trim();
+  return /^(https?:|data:image\/|blob:|\.?\/|assets\/)/i.test(s) ? esc(s) : '';
+};
+
+
 const SAFE_ZONES = [
   {
     name: '20th Precinct Police Department Lobby',
@@ -196,12 +211,12 @@ class WeepersApp {
     if (isLoggedIn) {
       const auraFormatted = parseFloat(user.aura_score || 5.0).toFixed(2);
       const avatarIcon = user.avatar ? 
-        `<img src="${user.avatar}" style="width: 18px; height: 18px; border-radius: 50%; object-fit: cover; margin-right: 4px; border: 1px solid var(--accent-emerald);">` : 
+        `<img src="${safeUrl(user.avatar)}" style="width: 18px; height: 18px; border-radius: 50%; object-fit: cover; margin-right: 4px; border: 1px solid var(--accent-emerald);">` : 
         `<i class="fa-solid fa-user-check text-emerald"></i>`;
 
       container.innerHTML = `
         <button class="btn btn-outline btn-sm" id="headerUserBtn" title="View Profile" style="border-color: rgba(16, 185, 129, 0.4); color: #FFF; font-size: 12.5px;">
-          ${avatarIcon} ${user.full_name || 'My Profile'} <span style="color: var(--accent-gold); font-size: 11px; margin-left: 4px;">(${auraFormatted} ★)</span>
+          ${avatarIcon} ${esc(user.full_name || 'My Profile')} <span style="color: var(--accent-gold); font-size: 11px; margin-left: 4px;">(${auraFormatted} ★)</span>
         </button>
         <button class="btn btn-outline btn-sm" id="headerLogoutBtn" title="Log Out" style="padding: 6px 10px; color: #EF4444; border-color: rgba(239, 68, 68, 0.3);">
           <i class="fa-solid fa-right-from-bracket"></i>
@@ -283,8 +298,8 @@ class WeepersApp {
 
       const auraFormatted = parseFloat(user.aura_score || 5.0).toFixed(2);
 
-      if (nameEl) nameEl.innerHTML = `${user.full_name} <span class="badge badge-verified"><i class="fa-solid fa-check"></i> Verified Citizen</span>`;
-      if (handleEl) handleEl.textContent = `${user.email} • Member since 2026`;
+      if (nameEl) nameEl.innerHTML = `${esc(user.full_name)} <span class="badge badge-verified"><i class="fa-solid fa-check"></i> Verified Citizen</span>`;
+      if (handleEl) handleEl.textContent = `${esc(user.email)} • Member since 2026`;
       if (scoreEl) scoreEl.innerHTML = `<i class="fa-solid fa-star text-gold"></i> ${auraFormatted} Aura Rating`;
       if (returnsEl) returnsEl.innerHTML = `<i class="fa-solid fa-box-open"></i> ${user.verified_returns_count || 0} Verified Returns`;
       if (venmoInput) venmoInput.value = user.venmo_handle || '';
@@ -394,17 +409,17 @@ class WeepersApp {
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
               <span class="badge ${badgeClass}" style="font-size: 11px;">${typeLabel}</span>
-              <span style="font-size: 11.5px; color: var(--text-muted);"><i class="fa-solid fa-clock"></i> ${item.timeAgo || 'Recently'}</span>
+              <span style="font-size: 11.5px; color: var(--text-muted);"><i class="fa-solid fa-clock"></i> ${esc(item.timeAgo || 'Recently')}</span>
             </div>
-            <h4 style="font-size: 14.5px; color: #FFF; margin-bottom: 6px;">${item.title}</h4>
-            <p style="font-size: 12px; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 12px;">${item.description}</p>
+            <h4 style="font-size: 14.5px; color: #FFF; margin-bottom: 6px;">${esc(item.title)}</h4>
+            <p style="font-size: 12px; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 12px;">${esc(item.description)}</p>
           </div>
 
           <div style="display: flex; gap: 8px; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 10px;">
-            <button class="btn btn-outline btn-sm" onclick="window.app.openDetailModal('${item.id}')" style="flex: 1; font-size: 11.5px; padding: 6px; border-color: rgba(16,185,129,0.3); color: #FFF;">
+            <button class="btn btn-outline btn-sm" onclick="window.app.openDetailModal(${jsArg(item.id)})" style="flex: 1; font-size: 11.5px; padding: 6px; border-color: rgba(16,185,129,0.3); color: #FFF;">
               <i class="fa-solid fa-eye text-emerald"></i> View
             </button>
-            <button class="btn btn-outline btn-sm" onclick="window.app.handleDeleteUserPost('${item.id}', '${item.title.replace(/'/g, "\\'")}')" style="color: #EF4444; border-color: rgba(239, 68, 68, 0.4); font-size: 11.5px; padding: 6px;">
+            <button class="btn btn-outline btn-sm" onclick="window.app.handleDeleteUserPost(${jsArg(item.id)}, ${jsArg(item.title)})" style="color: #EF4444; border-color: rgba(239, 68, 68, 0.4); font-size: 11.5px; padding: 6px;">
               <i class="fa-solid fa-trash-can"></i> Delete / Found
             </button>
           </div>
@@ -505,18 +520,7 @@ class WeepersApp {
           this.renderProfileView();
           this.showToast('🎉 Profile picture updated!');
 
-          // Background Cloud Sync to Supabase
-          if (this.sdk.supabaseUrl && this.sdk.supabaseKey && this.sdk.currentUser.id) {
-            fetch(`${this.sdk.supabaseUrl}/rest/v1/weepers_users?id=eq.${this.sdk.currentUser.id}`, {
-              method: 'PATCH',
-              headers: {
-                'apikey': this.sdk.supabaseKey,
-                'Authorization': `Bearer ${this.sdk.supabaseKey}`,
-                'Content-Type': 'application/json'
-              },
-              body: JSON.stringify({ avatar: compressedDataUrl })
-            }).catch(err => console.warn('Supabase avatar patch:', err));
-          }
+          // Avatars stay in this browser (no shared writes without real sign-in).
         }
       };
       reader.readAsDataURL(file);
@@ -665,7 +669,7 @@ class WeepersApp {
     if (modal) modal.classList.add('hidden');
     this.renderHeaderAuth();
     this.renderProfileView();
-    this.showToast(`🎉 Logged in as ${user.full_name}`);
+    this.showToast(`🎉 Logged in as ${esc(user.full_name)}`);
   }
 
   // --- AUTOMATIC HTML5 GEOLOCATION ENGINE ---
@@ -837,7 +841,7 @@ class WeepersApp {
 
     this.mainPadlockMarker.bindPopup(`
       <div style="color: #0F172A; font-family: 'Inter', sans-serif; text-align: center; padding: 4px;">
-        <strong style="font-size: 13.5px; color: #D97706;">🔑 Weepers™ Gold Padlock Pin</strong><br/>
+        <strong style="font-size: 13.5px; color: #D97706;">🔑 Weepers Gold Padlock Pin</strong><br/>
         <span style="font-size: 11.5px; color: #64748B;">Drag & Drop this pin anywhere to change your search epicenter!</span>
       </div>
     `);
@@ -901,9 +905,9 @@ class WeepersApp {
       const marker = L.marker([item.lat, item.lng], { icon: customIcon }).addTo(this.map);
       marker.bindPopup(`
         <div style="color: #0F172A; font-family: 'Inter', sans-serif; padding: 4px;">
-          <strong style="font-size: 14px;">${item.title}</strong><br/>
+          <strong style="font-size: 14px;">${esc(item.title)}</strong><br/>
           <span style="font-size: 12px; color: #64748B;">${item.distanceMiles} miles away</span><br/>
-          <button onclick="app.openDetailModal('${item.id}')" style="margin-top: 8px; background: #0F172A; color: #FFF; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; width: 100%;">View Details</button>
+          <button onclick="app.openDetailModal(${jsArg(item.id)})" style="margin-top: 8px; background: #0F172A; color: #FFF; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; width: 100%;">View Details</button>
         </div>
       `);
       this.markers.push(marker);
@@ -934,9 +938,9 @@ class WeepersApp {
         const m = L.marker([zone.lat, zone.lng], { icon: safeIcon }).addTo(this.map);
         m.bindPopup(`
           <div style="color: #0F172A; font-family: 'Inter', sans-serif;">
-            <strong style="color: #059669;">🛡️ ${zone.name}</strong><br/>
-            <span style="font-size: 12px; color: #475569;">${zone.address}</span><br/>
-            <span style="font-size: 11px; color: #10B981; font-weight: 700; display: block; margin-top: 4px;">${zone.hours}</span>
+            <strong style="color: #059669;">🛡️ ${esc(zone.name)}</strong><br/>
+            <span style="font-size: 12px; color: #475569;">${esc(zone.address)}</span><br/>
+            <span style="font-size: 11px; color: #10B981; font-weight: 700; display: block; margin-top: 4px;">${esc(zone.hours)}</span>
           </div>
         `);
         this.markers.push(m);
@@ -1003,14 +1007,14 @@ class WeepersApp {
           const qLower = query.toLowerCase();
           FAMOUS_POIS.forEach(poi => {
             if (poi.name.toLowerCase().includes(qLower) || poi.city.toLowerCase().includes(qLower)) {
-              const fullLabel = `${poi.name}, ${poi.city}, ${poi.state}`;
+              const fullLabel = `${esc(poi.name)}, ${esc(poi.city)}, ${esc(poi.state)}`;
               seenNames.add(fullLabel.toLowerCase());
               suggestions.push({
                 lat: poi.lat,
                 lng: poi.lng,
                 name: poi.name,
                 fullAddress: fullLabel,
-                subtext: `${poi.city}, ${poi.state}, USA`,
+                subtext: `${esc(poi.city)}, ${esc(poi.state)}, USA`,
                 iconClass: poi.iconClass,
                 iconColor: poi.iconColor,
                 tagLabel: poi.tagLabel
@@ -1121,19 +1125,19 @@ class WeepersApp {
                 item.distMiles < 100 ? `${item.distMiles.toFixed(1)} mi away` : `${Math.round(item.distMiles).toLocaleString()} mi away`;
 
               return `
-                <div class="autocomplete-item" data-lat="${item.lat}" data-lng="${item.lng}" data-name="${item.name}" style="padding: 10px 14px; font-size: 12.5px; color: var(--text-main); border-bottom: 1px solid rgba(255,255,255,0.06); cursor: pointer; display: flex; align-items: center; gap: 12px;">
+                <div class="autocomplete-item" data-lat="${item.lat}" data-lng="${item.lng}" data-name="${esc(item.name)}" style="padding: 10px 14px; font-size: 12.5px; color: var(--text-main); border-bottom: 1px solid rgba(255,255,255,0.06); cursor: pointer; display: flex; align-items: center; gap: 12px;">
                   <div style="width: 28px; height: 28px; border-radius: 6px; background: ${item.iconColor}22; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                     <i class="fa-solid ${item.iconClass}" style="color: ${item.iconColor}; font-size: 13px;"></i>
                   </div>
                   <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;">
                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
                       <div style="display: flex; align-items: center; gap: 6px; overflow: hidden;">
-                        <strong style="color: #FFF; font-size: 13px;">${item.name}</strong>
-                        <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; color: ${item.iconColor};">${item.tagLabel}</span>
+                        <strong style="color: #FFF; font-size: 13px;">${esc(item.name)}</strong>
+                        <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; color: ${item.iconColor};">${esc(item.tagLabel)}</span>
                       </div>
                       <span style="font-size: 11px; font-weight: 700; color: var(--accent-emerald); white-space: nowrap;"><i class="fa-solid fa-location-arrow" style="font-size: 10px;"></i> ${distText}</span>
                     </div>
-                    <span style="color: var(--text-muted); font-size: 11.5px; display: block; overflow: hidden; text-overflow: ellipsis;">${item.subtext}</span>
+                    <span style="color: var(--text-muted); font-size: 11.5px; display: block; overflow: hidden; text-overflow: ellipsis;">${esc(item.subtext)}</span>
                   </div>
                 </div>
               `;
@@ -1195,11 +1199,11 @@ class WeepersApp {
           <i class="fa-solid fa-magnifying-glass-location" style="font-size: 42px; margin-bottom: 14px; color: var(--accent-gold);"></i>
           <h3 style="font-size: 18px; color: #FFF; margin-bottom: 6px;">No matching found property in this area yet</h3>
           <p style="font-size: 13.5px; color: var(--text-muted); max-width: 460px; margin: 0 auto 16px;">
-            ${qText ? `We searched for "<strong>${qText}</strong>" within ${this.currentRadius} miles, but no matches have been posted yet.` : `No active property notices found within ${this.currentRadius} miles of your location.`}
+            ${qText ? `We searched for "<strong>${esc(qText)}</strong>" within ${this.currentRadius} miles, but no matches have been posted yet.` : `No active property notices found within ${this.currentRadius} miles of your location.`}
           </p>
           <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
             <button class="btn btn-outline btn-sm" onclick="window.app.expandRadiusFromEmptyState()"><i class="fa-solid fa-expand text-emerald"></i> Expand Radius to 25 Miles</button>
-            <button class="btn btn-primary btn-sm" onclick="window.app.openPreFilledLostNotice('${qText.replace(/'/g, "\\'")}')"><i class="fa-solid fa-bullhorn"></i> Broadcast Lost Item Notice</button>
+            <button class="btn btn-primary btn-sm" onclick="window.app.openPreFilledLostNotice(${jsArg(qText)})"><i class="fa-solid fa-bullhorn"></i> Broadcast Lost Item Notice</button>
           </div>
         </div>
       `;
@@ -1210,11 +1214,11 @@ class WeepersApp {
     grid.innerHTML = filtered.map(item => {
       const hasPhoto = item.image && item.image !== 'no-photo' && item.image !== 'none';
       const mediaHtml = hasPhoto ? 
-        `<img src="${item.image}" alt="${item.title}">` : 
+        `<img src="${safeUrl(item.image)}" alt="${esc(item.title)}">` : 
         this.getCategoryPlaceholderHtml(item.category);
 
       return `
-        <div class="item-card" onclick="app.openDetailModal('${item.id}')">
+        <div class="item-card" onclick="app.openDetailModal(${jsArg(item.id)})">
           <div class="card-media">
             ${mediaHtml}
             <div class="card-badges">
@@ -1225,15 +1229,15 @@ class WeepersApp {
             </div>
           </div>
           <div class="card-body">
-            <h3 class="card-title">${item.title}</h3>
+            <h3 class="card-title">${esc(item.title)}</h3>
             <div class="card-meta">
               <span><i class="fa-solid fa-location-dot text-amber"></i> ${item.distanceMiles} mi away</span>
-              <span><i class="fa-solid fa-clock text-slate"></i> ${item.timeAgo || 'Recently'}</span>
+              <span><i class="fa-solid fa-clock text-slate"></i> ${esc(item.timeAgo || 'Recently')}</span>
             </div>
-            <p class="card-desc">${item.description}</p>
+            <p class="card-desc">${esc(item.description)}</p>
             <div class="card-footer">
               <div class="finder-mini-tag">
-                <i class="fa-solid fa-user-circle text-gold"></i> ${item.finderName || item.weeperName}
+                <i class="fa-solid fa-user-circle text-gold"></i> ${esc(item.finderName || item.weeperName)}
               </div>
               ${item.returnMethod ? `
                 <span class="method-tag ${item.returnMethod === 'stash' ? 'method-stash' : 'method-safezone'}">
@@ -1443,18 +1447,18 @@ class WeepersApp {
               <div class="safe-icon-header">
                 <div class="safe-icon" style="background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); border: 1px solid rgba(16, 185, 129, 0.3);"><i class="fa-solid ${iconClass}"></i></div>
                 <div style="padding-right: 90px;">
-                  <h3 style="font-size: 15.5px; color: #FFF; margin-bottom: 4px; line-height: 1.2;">${z.name}</h3>
-                  <span style="font-size: 12px; color: var(--text-muted); display: block;">${z.address}</span>
+                  <h3 style="font-size: 15.5px; color: #FFF; margin-bottom: 4px; line-height: 1.2;">${esc(z.name)}</h3>
+                  <span style="font-size: 12px; color: var(--text-muted); display: block;">${esc(z.address)}</span>
                 </div>
               </div>
-              <div class="safe-hours-line" title="${z.hours}">
-                <i class="fa-solid fa-clock text-emerald"></i> ${z.hours}
+              <div class="safe-hours-line" title="${esc(z.hours)}">
+                <i class="fa-solid fa-clock text-emerald"></i> ${esc(z.hours)}
               </div>
             </div>
             <div class="safe-features">
-              ${z.features.map(f => `<span class="feature-pill"><i class="fa-solid fa-check text-emerald"></i> ${f}</span>`).join('')}
+              ${z.features.map(f => `<span class="feature-pill"><i class="fa-solid fa-check text-emerald"></i> ${esc(f)}</span>`).join('')}
             </div>
-            <button class="btn btn-outline btn-sm" onclick="window.app.centerMapOnSafeZone(${z.lat}, ${z.lng}, '${z.name.replace(/'/g, "\\'")}')" style="width: 100%; font-size: 12px; border-color: rgba(16, 185, 129, 0.3); color: #FFF;">
+            <button class="btn btn-outline btn-sm" onclick="window.app.centerMapOnSafeZone(${z.lat}, ${z.lng}, ${jsArg(z.name)})" style="width: 100%; font-size: 12px; border-color: rgba(16, 185, 129, 0.3); color: #FFF;">
               <i class="fa-solid fa-crosshairs text-emerald"></i> View on Map & Set Epicenter
             </button>
           </div>
@@ -1480,7 +1484,7 @@ class WeepersApp {
   // --- AUTOMATED MATCHMAKER NOTIFICATION SUBSCRIBER ---
   setupMatchmakerListener() {
     this.sdk.subscribeToMatchAlerts(matchAlert => {
-      this.showToast(`🤖 Matchmaker Alert (${matchAlert.matchScore}% Match!): Lost item matching "${matchAlert.foundTitle}" found ${matchAlert.distanceMiles} miles away!`, 'alert');
+      this.showToast(`🤖 Matchmaker Alert (${matchAlert.matchScore}% Match!): Lost item matching "${esc(matchAlert.foundTitle)}" found ${matchAlert.distanceMiles} miles away!`, 'alert');
     });
   }
 
@@ -1493,7 +1497,7 @@ class WeepersApp {
     this.activeItem = item;
     const mediaContainer = document.getElementById('detailImage').parentElement;
     if (item.image && item.image !== 'no-photo' && item.image !== 'none') {
-      mediaContainer.innerHTML = `<img id="detailImage" src="${item.image}" alt="${item.title}" style="width:100%; height:100%; object-fit:cover;">`;
+      mediaContainer.innerHTML = `<img id="detailImage" src="${safeUrl(item.image)}" alt="${esc(item.title)}" style="width:100%; height:100%; object-fit:cover;">`;
     } else {
       mediaContainer.innerHTML = this.getCategoryPlaceholderHtml(item.category);
     }
@@ -1556,11 +1560,11 @@ class WeepersApp {
       if (data.returnMethod === 'stash') {
         content.innerHTML = `
           <div style="display: flex; gap: 14px; align-items: center; margin-bottom: 12px;">
-            <img src="${data.stashPhoto}" style="width: 110px; height: 90px; object-fit: cover; border-radius: 8px; border: 1px solid var(--accent-emerald);">
+            <img src="${safeUrl(data.stashPhoto)}" style="width: 110px; height: 90px; object-fit: cover; border-radius: 8px; border: 1px solid var(--accent-emerald);">
             <div>
               <h4 style="color: var(--accent-emerald); font-size: 15px;">Micro-Stash Location Unlocked:</h4>
-              <p style="font-size: 13px; color: var(--text-main); margin-top: 4px;">"${data.stashMicroDesc}"</p>
-              <span style="font-size: 11.5px; color: var(--accent-gold); font-weight: 600; display: block; margin-top: 4px;"><i class="fa-solid fa-hourglass-half"></i> Stash Expiration: ${data.stashExpires}</span>
+              <p style="font-size: 13px; color: var(--text-main); margin-top: 4px;">"${esc(data.stashMicroDesc)}"</p>
+              <span style="font-size: 11.5px; color: var(--accent-gold); font-weight: 600; display: block; margin-top: 4px;"><i class="fa-solid fa-hourglass-half"></i> Stash Expiration: ${esc(data.stashExpires)}</span>
             </div>
           </div>
         `;
@@ -1568,8 +1572,8 @@ class WeepersApp {
         content.innerHTML = `
           <div>
             <h4 style="color: var(--accent-emerald); font-size: 15px;">Safe Exchange Zone Appointment:</h4>
-            <p style="font-size: 13px; color: var(--text-main); margin-top: 4px;"><strong>Location:</strong> ${data.safeZoneName}</p>
-            <p style="font-size: 12.5px; color: var(--text-muted);">${data.safeZoneAddress}</p>
+            <p style="font-size: 13px; color: var(--text-main); margin-top: 4px;"><strong>Location:</strong> ${esc(data.safeZoneName)}</p>
+            <p style="font-size: 12.5px; color: var(--text-muted);">${esc(data.safeZoneAddress)}</p>
           </div>
         `;
       }
@@ -1605,10 +1609,10 @@ class WeepersApp {
       container.innerHTML = `
         <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 10px 14px; color: var(--accent-emerald); font-size: 12px; text-align: center;">
           <i class="fa-solid fa-lock text-emerald"></i> <strong>Challenge Verified Chat Activated!</strong><br/>
-          Zero-spam room established for item "${item.title}".
+          Zero-spam room established for item "${esc(item.title)}".
         </div>
         <div style="align-self: flex-start; background: #1E293B; border: 1px solid var(--border-glass); padding: 8px 12px; border-radius: 12px 12px 12px 0; color: #FFF; font-size: 12.5px; max-width: 85%;">
-          <strong>${partnerName}:</strong> Hi! Ownership verification confirmed. Let me know when you'd like to meet or collect the property!
+          <strong>${esc(partnerName)}:</strong> Hi! Ownership verification confirmed. Let me know when you'd like to meet or collect the property!
         </div>
       `;
     }
@@ -1634,7 +1638,7 @@ class WeepersApp {
         msgDiv.style.borderRadius = '12px 12px 0 12px';
         msgDiv.style.fontSize = '12.5px';
         msgDiv.style.maxWidth = '85%';
-        msgDiv.innerHTML = `<strong>You:</strong> ${text}`;
+        msgDiv.innerHTML = `<strong>You:</strong> ${esc(text)}`;
 
         if (container) {
           container.appendChild(msgDiv);
@@ -1653,7 +1657,7 @@ class WeepersApp {
           replyDiv.style.color = '#FFF';
           replyDiv.style.fontSize = '12.5px';
           replyDiv.style.maxWidth = '85%';
-          replyDiv.innerHTML = `<strong>${partnerName}:</strong> Sounds good! I will meet you at the designated location.`;
+          replyDiv.innerHTML = `<strong>${esc(partnerName)}:</strong> Sounds good! I will meet you at the designated location.`;
 
           if (container) {
             container.appendChild(replyDiv);
@@ -1860,7 +1864,10 @@ class WeepersApp {
         verQ = 'Can you describe distinguishing marks, brand, or color details?';
       }
       if (!verA) {
-        verA = 'details';
+        // Without a real answer anyone could claim the item.
+        this.showToast('Add the answer to your verification question (only the true owner should know it).', 'alert');
+        if (verAEl) verAEl.focus();
+        return;
       }
 
       if (this.sdk.currentUser && !this.sdk.currentUser.isGuest) {
@@ -2215,10 +2222,10 @@ class WeepersApp {
               menu.innerHTML = suggestions.slice(0, 5).map(item => {
                 const distText = item.distMiles < 1 ? `${(item.distMiles * 5280).toFixed(0)} ft` : `${item.distMiles.toFixed(1)} mi`;
                 return `
-                  <div class="autocomplete-item" data-lat="${item.lat}" data-lng="${item.lng}" data-name="${item.name}" style="padding: 9px 12px; font-size: 12px; color: #FFF; border-bottom: 1px solid rgba(255,255,255,0.06); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                  <div class="autocomplete-item" data-lat="${item.lat}" data-lng="${item.lng}" data-name="${esc(item.name)}" style="padding: 9px 12px; font-size: 12px; color: #FFF; border-bottom: 1px solid rgba(255,255,255,0.06); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
                     <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                      <strong>${item.name}</strong> <span style="font-size: 9.5px; opacity: 0.7; background: rgba(255,255,255,0.1); padding: 1px 4px; border-radius: 3px;">${item.tagLabel}</span>
-                      <span style="color: var(--text-muted); font-size: 11px; display: block; overflow: hidden; text-overflow: ellipsis;">${item.subtext}</span>
+                      <strong>${esc(item.name)}</strong> <span style="font-size: 9.5px; opacity: 0.7; background: rgba(255,255,255,0.1); padding: 1px 4px; border-radius: 3px;">${esc(item.tagLabel)}</span>
+                      <span style="color: var(--text-muted); font-size: 11px; display: block; overflow: hidden; text-overflow: ellipsis;">${esc(item.subtext)}</span>
                     </div>
                     <span style="font-size: 10.5px; font-weight: 700; color: var(--accent-emerald); white-space: nowrap;">📍 ${distText}</span>
                   </div>
@@ -2328,7 +2335,7 @@ class WeepersApp {
       (lat, lng, name) => {
         this.selectedFoundLat = lat;
         this.selectedFoundLng = lng;
-        document.getElementById('foundCoordsText').innerHTML = `<i class="fa-solid fa-check-circle text-emerald"></i> <strong>Pin Set to ${name}:</strong> Lat ${lat.toFixed(4)}, Lng ${lng.toFixed(4)}`;
+        document.getElementById('foundCoordsText').innerHTML = `<i class="fa-solid fa-check-circle text-emerald"></i> <strong>Pin Set to ${esc(name)}:</strong> Lat ${lat.toFixed(4)}, Lng ${lng.toFixed(4)}`;
       }
     );
 
@@ -2503,7 +2510,7 @@ class WeepersApp {
       toast.style.borderColor = 'var(--accent-purple)';
       toast.style.boxShadow = '0 0 15px rgba(139, 92, 246, 0.4)';
     }
-    toast.innerHTML = `<i class="fa-solid ${type === 'alert' ? 'fa-robot text-purple' : 'fa-circle-check text-gold'}"></i> <span>${msg}</span>`;
+    toast.innerHTML = `<i class="fa-solid ${type === 'alert' ? 'fa-robot text-purple' : 'fa-circle-check text-gold'}"></i> <span>${esc(msg)}</span>`;
     container.appendChild(toast);
     setTimeout(() => toast.remove(), 5000);
   }
