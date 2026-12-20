@@ -51,6 +51,8 @@ This is a prototype, so be clear about what it does and doesn't protect:
 - All user text is escaped before it's displayed.
 - Addresses and places come from OpenStreetMap (Nominatim and Photon) and Zippopotam.us. Those services have fair-use limits, so a busy public deployment should use its own geocoder.
 
+**Roadmap:** this repo is the prototype. A full-featured hosted site with real accounts and support is planned for Q3–Q4 2027.
+
 Next steps toward a real launch: Supabase Auth for accounts, owner-only edit and delete policies, and moving the data to the full model in `schema.sql`.
 
 ## Files
