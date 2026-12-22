@@ -12,6 +12,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
+      - run: node --test tests/*.test.mjs
       - name: Check every script parses
         run: for f in *.js api/*.js; do node --check "$f"; done
       - name: No keys committed
